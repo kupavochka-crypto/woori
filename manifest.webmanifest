@@ -1,0 +1,83 @@
+{
+  "name": "Woori · 우리 — Корейский с любимой группой",
+  "short_name": "Woori",
+  "description": "Корейский с любимой группой: учебник «서울대 한국어 1A», справочник, тренажёр, аудирование и BTS-награды.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#F2EEFF",
+  "background_color": "#F2EEFF",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "assets/woori/icons/aurora-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/woori/icons/aurora-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/woori/icons/aurora-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Тренажёр",
+      "short_name": "Тренажёр",
+      "url": "./#/trainer",
+      "icons": [
+        {
+          "src": "assets/woori/icons/aurora-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Справочник",
+      "short_name": "Справочник",
+      "url": "./#/kb/home",
+      "icons": [
+        {
+          "src": "assets/woori/icons/aurora-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Аудирование",
+      "short_name": "Аудио",
+      "url": "./#/listening",
+      "icons": [
+        {
+          "src": "assets/woori/icons/aurora-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Награды",
+      "short_name": "Награды",
+      "url": "./#/rewards",
+      "icons": [
+        {
+          "src": "assets/woori/icons/aurora-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

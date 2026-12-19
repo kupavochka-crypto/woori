@@ -1,0 +1,7 @@
+.DS_Store
+*.pdf
+фото конспектов/
+.modus/
+node_modules/
+.env*
+*.log

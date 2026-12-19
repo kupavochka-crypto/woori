@@ -1,0 +1,2285 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Woori · AURORA GLASS — оформление приложения v0.6
+   Загружается последним, поверх styles.css и woori.css. Меняет визуальный
+   язык, не трогая логику/данные. Главная перестраивается в assets/js/aurora.js.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Токены + алиасы старых переменных ──────────────────────────────────── */
+:root,
+html.aurora-app {
+  color-scheme: light;
+
+  --bg: #f4f1ff;
+  --bg-2: #efeaff;
+  --paper: rgba(255, 255, 255, 0.68);
+  --paper-2: rgba(255, 255, 255, 0.46);
+  --surface: rgba(255, 255, 255, 0.68);
+  --surface-soft: rgba(255, 255, 255, 0.44);
+  --glass: rgba(255, 255, 255, 0.68);
+  --glass-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --glass-border-strong: rgba(255, 255, 255, 0.95);
+  --reading-bg: #fbfaff;
+  --reading-ink: #221e36;
+
+  --ink: #1b1730;
+  --ink-2: #474162;
+  --muted: #6c6685;
+  --faint: #8e88a8;
+  --text-primary: #1b1730;
+  --text-secondary: #6c6685;
+  --charcoal: #1b1730;
+
+  --line: rgba(72, 58, 130, 0.12);
+  --line-strong: rgba(72, 58, 130, 0.2);
+
+  --accent: #5b45e0;
+  --accent-strong: #4a36c4;
+  --accent-soft: rgba(109, 91, 255, 0.11);
+  --on-accent: #ffffff;
+  --grad: linear-gradient(135deg, #4e63f5 0%, #7a4fe8 52%, #c93e96 100%);
+  --grad-soft: linear-gradient(135deg, rgba(78, 99, 245, 0.14) 0%, rgba(122, 79, 232, 0.13) 50%, rgba(201, 62, 150, 0.13) 100%);
+  --grad-text: linear-gradient(100deg, #4e63f5 0%, #7a4fe8 48%, #c93e96 100%);
+
+  --red: #5b45e0;
+  --red-soft: rgba(109, 91, 255, 0.11);
+  --red-dark: #4a36c4;
+  --red-deep: #3c2ca6;
+  --green: #5b45e0;
+  --green-deep: #4a36c4;
+  --green-soft: rgba(109, 91, 255, 0.11);
+  --coral: #c93e96;
+  --coral-deep: #a52f7b;
+  --coral-soft: rgba(201, 62, 150, 0.11);
+  --ochre: #c07a22;
+  --ochre-soft: rgba(255, 179, 107, 0.18);
+  --gold: #e69a3f;
+  --gold-ink: #965616;
+  --gold-soft: rgba(255, 179, 107, 0.2);
+  --rose: #c93e96;
+  --rose-soft: rgba(201, 62, 150, 0.1);
+  --blue: #2f8fd8;
+  --blue-soft: rgba(69, 196, 245, 0.14);
+  --cyan: #2f8fd8;
+  --mint: #1f7560;
+
+  --shadow-sm: 0 10px 26px rgba(82, 58, 160, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-md: 0 18px 42px rgba(82, 58, 160, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-lg: 0 28px 64px rgba(82, 58, 160, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --shadow-red: 0 12px 28px rgba(101, 72, 220, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --shadow-soft: var(--shadow-sm);
+  --shadow-lift: var(--shadow-lg);
+  --shadow-pop: 0 30px 80px rgba(48, 30, 110, 0.24);
+
+  --radius: 22px;
+  --radius-lg: 26px;
+  --tabbar-h: 64px;
+
+  --font-sans: "Manrope", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+  --font-display: "Manrope", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-kr: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-kr-display: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+html.aurora-app[data-color-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0e0b1e;
+  --bg-2: #141026;
+  --paper: rgba(255, 255, 255, 0.06);
+  --paper-2: rgba(255, 255, 255, 0.04);
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-soft: rgba(255, 255, 255, 0.04);
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-strong: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-border-strong: rgba(255, 255, 255, 0.22);
+  --reading-bg: #17132b;
+  --reading-ink: #f0edff;
+
+  --ink: #f2efff;
+  --ink-2: #c9c2e6;
+  --muted: #9a93b8;
+  --faint: #726b91;
+  --text-primary: #f2efff;
+  --text-secondary: #9a93b8;
+  --charcoal: #f2efff;
+
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+
+  --accent: #b3a3ff;
+  --accent-strong: #d2c8ff;
+  --accent-soft: rgba(139, 112, 255, 0.2);
+  --grad: linear-gradient(135deg, #4e63f5 0%, #7a4fe8 52%, #c93e96 100%);
+  --grad-soft: linear-gradient(135deg, rgba(120, 140, 255, 0.2) 0%, rgba(150, 110, 255, 0.18) 50%, rgba(230, 100, 180, 0.16) 100%);
+  --grad-text: linear-gradient(100deg, #a9b8ff 0%, #c9b3ff 48%, #ff9bd2 100%);
+
+  --red: #b3a3ff;
+  --red-soft: rgba(139, 112, 255, 0.2);
+  --red-dark: #d2c8ff;
+  --red-deep: #e6dfff;
+  --green: #b3a3ff;
+  --green-deep: #d2c8ff;
+  --green-soft: rgba(139, 112, 255, 0.2);
+  --coral: #ff8fd0;
+  --coral-deep: #ffb8e2;
+  --coral-soft: rgba(255, 122, 200, 0.14);
+  --ochre: #ffc07a;
+  --ochre-soft: rgba(255, 179, 107, 0.13);
+  --gold: #ffc07a;
+  --gold-ink: #ffd3a1;
+  --gold-soft: rgba(255, 179, 107, 0.14);
+  --rose: #ff8fd0;
+  --rose-soft: rgba(255, 122, 200, 0.13);
+  --blue: #9cc0da;
+  --blue-soft: rgba(156, 192, 218, 0.14);
+  --cyan: #9cc0da;
+  --mint: #7be0cb;
+
+  --error: #ff9dbd;
+  --error-soft: rgba(255, 122, 168, 0.13);
+  --error-ink: #ffc0d6;
+  --success: #7be0cb;
+  --success-soft: rgba(91, 214, 192, 0.13);
+
+  --shadow-sm: 0 18px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-md: 0 22px 52px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-lg: 0 30px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --shadow-red: 0 14px 34px rgba(101, 72, 220, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --shadow-soft: var(--shadow-sm);
+  --shadow-lift: var(--shadow-lg);
+  --shadow-pop: 0 34px 90px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Аврора-фон ─────────────────────────────────────────────────────────── */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 620px at 84% -10%, rgba(190, 160, 255, 0.9) 0%, transparent 62%),
+    radial-gradient(720px 520px at 102% 16%, rgba(145, 222, 255, 0.72) 0%, transparent 62%),
+    radial-gradient(760px 560px at 4% 2%, rgba(228, 211, 255, 0.95) 0%, transparent 64%),
+    radial-gradient(900px 680px at 88% 82%, rgba(255, 190, 228, 0.62) 0%, transparent 66%),
+    linear-gradient(180deg, #f2eeff 0%, #f6f3ff 44%, #fff8fc 100%);
+}
+.aurora::before {
+  content: "";
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  right: -180px;
+  top: 80px;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, #7a4fe8, #4fd1ff, #ff7ac8, #ffb27a, #7a4fe8);
+  filter: blur(110px);
+  opacity: 0.32;
+}
+.aurora::after {
+  content: "";
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  left: -180px;
+  bottom: -140px;
+  border-radius: 50%;
+  background: conic-gradient(from 40deg, #ff9ad5, #9b7bff, #6fd6ff, #ff9ad5);
+  filter: blur(120px);
+  opacity: 0.28;
+}
+html.aurora-app[data-color-theme="dark"] .aurora {
+  background:
+    radial-gradient(900px 620px at 84% -10%, rgba(96, 70, 230, 0.5) 0%, transparent 62%),
+    radial-gradient(720px 520px at 102% 16%, rgba(40, 130, 200, 0.36) 0%, transparent 62%),
+    radial-gradient(760px 560px at 4% 2%, rgba(80, 50, 170, 0.42) 0%, transparent 64%),
+    radial-gradient(900px 680px at 88% 82%, rgba(170, 50, 130, 0.26) 0%, transparent 66%),
+    linear-gradient(165deg, #0c0a1a 0%, #120e26 48%, #18102c 100%);
+}
+html.aurora-app[data-color-theme="dark"] .aurora::before { opacity: 0.28; }
+html.aurora-app[data-color-theme="dark"] .aurora::after { opacity: 0.22; }
+
+/* ── База ───────────────────────────────────────────────────────────────── */
+html.aurora-app {
+  background: var(--bg);
+}
+html.aurora-app body {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+html.aurora-app ::selection {
+  background: rgba(139, 112, 255, 0.28);
+  color: var(--ink);
+}
+html.aurora-app :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+html.aurora-app .woori-app {
+  min-height: 100vh;
+  background: transparent !important;
+  padding-bottom: 72px;
+}
+html.aurora-app .w-main {
+  max-width: 1080px;
+  padding: 26px 24px 44px;
+}
+html.aurora-app .w-main--wide {
+  max-width: 1120px;
+}
+html.aurora-app .icon {
+  flex-shrink: 0;
+}
+
+/* ── Шапка ──────────────────────────────────────────────────────────────── */
+html.aurora-app .w-header {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: color-mix(in srgb, var(--bg) 52%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border-bottom: 1px solid var(--glass-border);
+}
+html.aurora-app .w-header__inner {
+  max-width: 1120px;
+  min-height: 68px;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: nowrap;
+}
+html.aurora-app .w-brand {
+  gap: 10px;
+  flex-shrink: 0;
+}
+html.aurora-app .w-brand__logo {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+  box-shadow: 0 8px 22px rgba(105, 80, 220, 0.32);
+}
+html.aurora-app .w-brand__text b {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+html.aurora-app .w-brand__text i {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
+html.aurora-app .aurora-head-page {
+  display: none;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+html.aurora-app .aurora-topnav {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+}
+html.aurora-app .aurora-topnav__item {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+html.aurora-app .aurora-topnav__item:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+html.aurora-app .aurora-topnav__item.is-active {
+  background: var(--glass-strong);
+  color: var(--accent-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 6px 18px rgba(82, 58, 160, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html.aurora-app .w-header__right {
+  margin-left: auto;
+  gap: 7px;
+}
+html.aurora-app .w-header__pill {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: var(--ink-2) !important;
+  font-size: 11.5px;
+  font-weight: 650;
+  box-shadow: none !important;
+}
+html.aurora-app .w-header__pill svg {
+  color: #e08a3c !important;
+}
+html.aurora-app .w-header__pill--goal {
+  display: none !important;
+}
+html.aurora-app .w-header__gear {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: var(--ink-2);
+}
+html.aurora-app .w-header__gear:hover,
+html.aurora-app .w-header__gear.is-active {
+  color: var(--accent-strong) !important;
+  background: var(--accent-soft) !important;
+  border-color: rgba(122, 79, 232, 0.25) !important;
+}
+
+@media (min-width: 900px) {
+  html.aurora-app .aurora-topnav {
+    display: flex;
+  }
+  html.aurora-app .w-tabbar-shell {
+    display: none !important;
+  }
+  html.aurora-app .woori-app {
+    padding-bottom: 40px;
+  }
+}
+
+/* ── Нижний док ─────────────────────────────────────────────────────────── */
+@media (max-width: 899px) {
+  html.aurora-app .w-header__inner {
+    min-height: 60px;
+    padding: 9px 16px;
+    gap: 10px;
+  }
+  html.aurora-app .w-brand__logo {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+  }
+  html.aurora-app .w-brand__text i {
+    display: none;
+  }
+  html.aurora-app .w-brand__text b {
+    font-size: 15px;
+  }
+  html.aurora-app .aurora-head-page {
+    display: block;
+  }
+  html.aurora-app .w-header__pill {
+    height: 34px;
+    padding: 0 9px;
+  }
+  html.aurora-app .w-header__gear {
+    width: 34px;
+    height: 34px;
+  }
+  html.aurora-app .woori-app {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+  html.aurora-app .w-main {
+    padding: 18px 16px 30px;
+  }
+  html.aurora-app .w-main--wide {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  html.aurora-app .w-tabbar-shell {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    pointer-events: none;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html.aurora-app .w-tabbar {
+    pointer-events: auto;
+    max-width: 540px;
+    height: auto;
+    margin: 0 auto;
+    padding: 6px;
+    gap: 2px;
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--glass-strong) 86%, transparent);
+    border: 1px solid var(--glass-border-strong);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    backdrop-filter: blur(26px) saturate(160%);
+    box-shadow: 0 20px 44px rgba(48, 30, 110, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  html.aurora-app[data-color-theme="dark"] .w-tabbar {
+    background: rgba(24, 19, 46, 0.86);
+  }
+  html.aurora-app .w-tab {
+    padding: 6px 2px;
+    gap: 2px;
+    border-radius: 18px;
+    color: var(--muted);
+  }
+  html.aurora-app .w-tab__icon {
+    height: 22px;
+  }
+  html.aurora-app .w-tab__label {
+    font-size: 9.5px;
+    font-weight: 650;
+  }
+  html.aurora-app .w-tab__ko {
+    display: none !important;
+  }
+  html.aurora-app .w-tab.is-active {
+    color: var(--accent-strong);
+    background: linear-gradient(135deg, rgba(78, 99, 245, 0.14), rgba(201, 62, 150, 0.12));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  }
+  html.aurora-app[data-color-theme="dark"] .w-tab.is-active {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+  html.aurora-app .w-tab.is-active::after {
+    display: none;
+  }
+}
+html.aurora-app .w-tab[href="#/rewards"] {
+  display: none !important;
+}
+
+/* ── Базовая типографика и элементы ─────────────────────────────────────── */
+html.aurora-app .eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--accent-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+html.aurora-app .page-head h1,
+html.aurora-app .w-head h1,
+html.aurora-app .kb-head h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+html.aurora-app .page-head h1 {
+  font-size: clamp(28px, 3.4vw, 36px);
+  line-height: 1.1;
+}
+html.aurora-app .w-head h1 {
+  font-size: clamp(28px, 3.4vw, 36px);
+  line-height: 1.1;
+}
+html.aurora-app .page-head p,
+html.aurora-app .w-head p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+html.aurora-app .w-text-link,
+html.aurora-app .back-link,
+html.aurora-app .section-link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+html.aurora-app .w-text-link:hover,
+html.aurora-app .back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html.aurora-app .card,
+html.aurora-app .panel {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  color: var(--ink);
+}
+html.aurora-app .w-home-note,
+html.aurora-app .how-card,
+html.aurora-app .listen-how,
+html.aurora-app .panel--materials,
+html.aurora-app .panel--about {
+  display: none !important;
+}
+
+/* Кнопки */
+html.aurora-app .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+html.aurora-app .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+html.aurora-app .btn--primary {
+  background: var(--grad) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 12px 28px rgba(101, 72, 220, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+html.aurora-app .btn--primary:hover:not(:disabled) {
+  box-shadow: 0 16px 34px rgba(101, 72, 220, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+html.aurora-app .btn--ghost,
+html.aurora-app .btn--cream {
+  background: var(--glass-strong) !important;
+  border-color: var(--glass-border-strong) !important;
+  color: var(--ink) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 22px rgba(82, 58, 160, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+html.aurora-app .btn--danger-ghost {
+  background: var(--error-soft) !important;
+  border-color: rgba(168, 68, 107, 0.28) !important;
+  color: var(--error-ink) !important;
+}
+html.aurora-app .btn--sm {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+html.aurora-app .btn--lg {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 13.5px;
+}
+html.aurora-app .w-icon-btn,
+html.aurora-app .audio-btn {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--accent-strong);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html.aurora-app .w-icon-btn:hover,
+html.aurora-app .audio-btn:hover {
+  border-color: rgba(122, 79, 232, 0.4);
+  box-shadow: 0 8px 20px rgba(82, 58, 160, 0.16);
+}
+
+/* Чипы */
+html.aurora-app .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+html.aurora-app .chip--kind,
+html.aurora-app .chip--lesson,
+html.aurora-app .chip--topic-soft {
+  background: var(--surface);
+  color: var(--ink-2);
+  border-color: var(--glass-border);
+}
+html.aurora-app .chip--soft,
+html.aurora-app .chip--star {
+  background: var(--grad-soft);
+  border-color: transparent;
+  color: var(--accent-strong);
+}
+html.aurora-app .quiz-meta .chip--kind,
+html.aurora-app .quiz-meta .chip--topic-soft {
+  display: none !important;
+}
+html.aurora-app .quiz-meta {
+  gap: 5px;
+}
+
+/* Прогресс-полосы */
+html.aurora-app .w-bar,
+html.aurora-app .bar,
+html.aurora-app .mini-bar {
+  background: rgba(82, 58, 160, 0.11) !important;
+  border-radius: 999px;
+  overflow: hidden;
+}
+html.aurora-app[data-color-theme="dark"] .w-bar,
+html.aurora-app[data-color-theme="dark"] .bar,
+html.aurora-app[data-color-theme="dark"] .mini-bar {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+html.aurora-app .w-bar i,
+html.aurora-app .bar > span,
+html.aurora-app .mini-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--grad) !important;
+  border-radius: 999px;
+}
+
+/* ── ГЛАВНАЯ (Aurora) ───────────────────────────────────────────────────── */
+.aurora-home {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.aurora-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  align-items: center;
+  gap: 30px;
+  padding: 12px 0 8px;
+}
+.aurora-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  color: var(--accent-strong);
+  margin-bottom: 14px;
+}
+.aurora-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 4.8vw, 60px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+.aurora-hero__title .grad,
+.aurora-spark {
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.aurora-spark {
+  font-size: 14px;
+  line-height: 1;
+  display: inline-block;
+}
+.aurora-hero__sub {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin: 0 0 20px;
+  max-width: 480px;
+}
+.aurora-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+.aurora-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.aurora-hero__note {
+  font-size: 10.5px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.aurora-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.aurora-chip--accent {
+  background: var(--grad-soft);
+  border-color: transparent;
+  color: var(--accent-strong);
+}
+.aurora-chip--gold {
+  background: var(--gold-soft);
+  border-color: transparent;
+  color: var(--gold-ink);
+}
+.aurora-chip--gold svg {
+  color: #e08a3c;
+}
+
+.aurora-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.aurora-btn:hover {
+  transform: translateY(-1px);
+}
+.aurora-btn--primary {
+  background: var(--grad);
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(101, 72, 220, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.aurora-btn--primary:hover {
+  box-shadow: 0 16px 34px rgba(101, 72, 220, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.aurora-btn--glass {
+  background: var(--glass-strong);
+  border-color: var(--glass-border-strong);
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 22px rgba(82, 58, 160, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.aurora-btn--glass:hover {
+  background: rgba(255, 255, 255, 0.95);
+}
+html.aurora-app[data-color-theme="dark"] .aurora-btn--glass:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.aurora-btn--lg {
+  height: 52px;
+  padding: 0 26px;
+  font-size: 14.5px;
+}
+
+/* Правая часть hero */
+.aurora-hero__art {
+  position: relative;
+  min-height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+}
+.aurora-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.aurora-orb--1 {
+  width: 300px;
+  height: 300px;
+  right: 30px;
+  top: 8px;
+  background: conic-gradient(from 220deg, #8f7bff, #62cfff, #ff8fd0, #ffc997, #8f7bff);
+  filter: blur(6px);
+  opacity: 0.62;
+}
+.aurora-orb--2 {
+  width: 130px;
+  height: 130px;
+  left: -6px;
+  bottom: 60px;
+  background: conic-gradient(from 40deg, #6fd6ff, #a78bfa, #ff9ad5, #6fd6ff);
+  filter: blur(2px);
+  opacity: 0.55;
+}
+.aurora-orb--3 {
+  width: 74px;
+  height: 74px;
+  right: 4px;
+  bottom: 66px;
+  background: conic-gradient(from 160deg, #ffd1a6, #ff8fd0, #a78bfa, #ffd1a6);
+  filter: blur(1px);
+  opacity: 0.72;
+}
+.aurora-shape {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(168, 214, 255, 0.38) 48%, rgba(205, 180, 255, 0.52));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 42px rgba(82, 58, 160, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.aurora-shape--cube {
+  width: 58px;
+  height: 58px;
+  right: 26px;
+  top: 34px;
+  transform: rotate(14deg);
+}
+.aurora-shape--pill {
+  width: 74px;
+  height: 28px;
+  left: 30px;
+  top: 50px;
+  border-radius: 999px;
+  transform: rotate(-16deg);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 196, 228, 0.5), rgba(190, 170, 255, 0.55));
+}
+.aurora-hero__art > .aurora-spark {
+  position: absolute;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 2px 12px rgba(120, 80, 220, 0.45);
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  z-index: 4;
+}
+.aurora-spark--1 { right: 76px; top: 14px; font-size: 24px; }
+.aurora-spark--2 { left: 44px; top: 112px; font-size: 15px; opacity: 0.9; }
+.aurora-spark--3 { right: 12px; top: 160px; font-size: 16px; opacity: 0.85; }
+.aurora-art-photo {
+  position: relative;
+  z-index: 2;
+  width: 214px;
+  height: 214px;
+  padding: 5px;
+  border-radius: 46px;
+  background: conic-gradient(from 160deg, #4e63f5, #8a6bff, #ff7ac8, #ffc07a, #6fd6ff, #4e63f5);
+  box-shadow: 0 26px 60px rgba(101, 72, 220, 0.34);
+  transform: rotate(-3deg);
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.aurora-art-photo:hover {
+  transform: rotate(-2deg) translateY(-2px);
+}
+.aurora-art-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 41px;
+  border: 3px solid rgba(255, 255, 255, 0.84);
+}
+.aurora-quote {
+  position: absolute;
+  z-index: 3;
+  left: -4px;
+  bottom: 2px;
+  width: min(310px, 84%);
+  padding: 13px 15px 12px;
+  border-radius: 20px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: var(--shadow-lg);
+}
+.aurora-quote__name {
+  font-size: 10px;
+  font-weight: 750;
+  color: var(--accent-strong);
+  margin-bottom: 4px;
+}
+.aurora-quote__ru {
+  font-size: 14.5px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin: 0 0 3px;
+  color: var(--ink);
+}
+.aurora-quote__ko {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-kr);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin: 0;
+}
+.aurora-audio-btn {
+  display: inline-grid !important;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.aurora-audio-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Стат-полоса */
+.aurora-stats-strip {
+  display: flex;
+  align-items: stretch;
+  margin: 20px 0 0;
+  padding: 14px 8px;
+  border-radius: 24px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: var(--shadow-sm);
+}
+.aurora-stat-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 16px;
+  position: relative;
+}
+.aurora-stat-item + .aurora-stat-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--line);
+}
+.aurora-stat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(82, 58, 160, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.aurora-stat-icon--1 { background: linear-gradient(135deg, #4e63f5, #8a6bff); }
+.aurora-stat-icon--2 { background: linear-gradient(135deg, #7a4fe8, #c93e96); }
+.aurora-stat-icon--3 { background: linear-gradient(135deg, #2f8fd8, #45c4f5); }
+.aurora-stat-icon--4 { background: linear-gradient(135deg, #f08a3c, #ffb27a); }
+.aurora-stat-icon .icon { width: 18px; height: 18px; }
+.aurora-stat-val {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  display: block;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.aurora-stat-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* Секция «Продолжить» */
+.aurora-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 30px 0 12px;
+}
+.aurora-section-head h2 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+.aurora-section-head h2 .aurora-spark {
+  font-size: 15px;
+}
+.aurora-section-link {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.aurora-section-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.aurora-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.aurora-continue-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.aurora-continue-card::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  right: -54px;
+  top: -58px;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, rgba(122, 79, 232, 0.32), rgba(111, 214, 255, 0.28), rgba(255, 122, 200, 0.3), rgba(122, 79, 232, 0.32));
+  filter: blur(26px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.aurora-continue-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--glass-border-strong);
+}
+.aurora-continue-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+.aurora-continue-card__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 10px 22px rgba(101, 72, 220, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+.aurora-continue-card__icon--gold {
+  background: linear-gradient(135deg, #f08a3c, #ffb27a);
+  box-shadow: 0 10px 22px rgba(240, 138, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.aurora-continue-card__icon--cyan {
+  background: linear-gradient(135deg, #2f8fd8, #45c4f5);
+  box-shadow: 0 10px 22px rgba(47, 143, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.aurora-continue-card__icon .icon { width: 20px; height: 20px; }
+.aurora-continue-card__pct {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  font-variant-numeric: tabular-nums;
+}
+.aurora-continue-card__body { position: relative; z-index: 1; }
+.aurora-continue-card__title {
+  font-size: 14.5px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.32;
+  margin: 0;
+  color: var(--ink);
+}
+.aurora-continue-card__meta {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+.aurora-continue-card__bottom {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  position: relative;
+  z-index: 1;
+  color: var(--faint);
+}
+.aurora-continue-card__bottom .bar {
+  flex: 1;
+  height: 5px;
+}
+
+/* Наставник */
+.aurora-mentor-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+  box-shadow: var(--shadow-sm);
+}
+.aurora-mentor-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 16px rgba(82, 58, 160, 0.2);
+}
+.aurora-mentor-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.aurora-mentor-info {
+  flex: 1;
+  min-width: 0;
+}
+.aurora-mentor-info b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.aurora-mentor-info span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.aurora-mentor-bar {
+  width: 120px;
+  flex-shrink: 0;
+}
+.aurora-mentor-bar .bar {
+  height: 5px;
+}
+.aurora-mentor-bar .bar > span {
+  background: linear-gradient(90deg, #f08a3c, #ffb27a 55%, #ff8fd0) !important;
+}
+.aurora-mentor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.aurora-mentor-link:hover {
+  box-shadow: 0 8px 18px rgba(82, 58, 160, 0.14);
+}
+
+/* ── Сессии и итоги ─────────────────────────────────────────────────────── */
+html.aurora-app .session-layer {
+  background: transparent !important;
+  min-height: 100vh;
+}
+html.aurora-app .session-top {
+  background: color-mix(in srgb, var(--bg) 55%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border-bottom: 1px solid var(--glass-border) !important;
+}
+html.aurora-app .session-exit {
+  background: var(--glass-strong) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--ink-2) !important;
+  box-shadow: none;
+}
+html.aurora-app .session-exit:hover {
+  border-color: rgba(122, 79, 232, 0.35) !important;
+  color: var(--accent-strong) !important;
+}
+html.aurora-app .session-top__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+html.aurora-app .session-top__sub {
+  color: var(--muted);
+}
+html.aurora-app .session-progress {
+  background: rgba(82, 58, 160, 0.11) !important;
+}
+html.aurora-app[data-color-theme="dark"] .session-progress {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+html.aurora-app .session-progress span {
+  background: var(--grad) !important;
+}
+html.aurora-app .quiz-wrap {
+  max-width: 680px;
+}
+html.aurora-app .quiz-card {
+  background: var(--glass-strong) !important;
+  border: 1px solid var(--glass-border-strong) !important;
+  border-radius: 30px !important;
+  box-shadow: var(--shadow-lg) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+}
+html.aurora-app .quiz-prompt {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+html.aurora-app .quiz-instruction,
+html.aurora-app .quiz-hint,
+html.aurora-app .quiz-foot-note {
+  color: var(--muted);
+}
+html.aurora-app .quiz-word {
+  color: var(--ink);
+}
+html.aurora-app .quiz-display {
+  border-radius: 22px;
+}
+html.aurora-app .options {
+  gap: 9px;
+}
+html.aurora-app .option {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(72, 58, 130, 0.16) !important;
+  border-radius: 16px !important;
+  color: var(--ink) !important;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+html.aurora-app[data-color-theme="dark"] .option {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html.aurora-app .option:hover:not(:disabled) {
+  border-color: rgba(122, 79, 232, 0.4) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  transform: translateY(-1px);
+}
+html.aurora-app[data-color-theme="dark"] .option:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+html.aurora-app .option__key {
+  background: var(--accent-soft) !important;
+  color: var(--accent-strong) !important;
+  border-radius: 8px !important;
+  font-weight: 750;
+}
+html.aurora-app .option.is-selected {
+  border-color: rgba(122, 79, 232, 0.6) !important;
+  background: linear-gradient(135deg, rgba(78, 99, 245, 0.1), rgba(201, 62, 150, 0.08)) !important;
+  box-shadow: 0 0 0 3px rgba(91, 69, 224, 0.22), 0 8px 20px rgba(82, 58, 160, 0.12) !important;
+}
+html.aurora-app .option.is-selected .option__key {
+  background: var(--grad) !important;
+  color: #fff !important;
+}
+html.aurora-app .option.is-correct {
+  border-color: rgba(31, 117, 96, 0.55) !important;
+  background: rgba(91, 214, 192, 0.16) !important;
+  box-shadow: none !important;
+}
+html.aurora-app .option.is-correct .option__key {
+  background: var(--mint) !important;
+  color: #fff !important;
+}
+html.aurora-app .option.is-wrong {
+  border-color: rgba(168, 68, 107, 0.5) !important;
+  background: rgba(255, 122, 168, 0.14) !important;
+  box-shadow: none !important;
+}
+html.aurora-app .option.is-wrong .option__key {
+  background: #a8446b !important;
+  color: #fff !important;
+}
+html.aurora-app .feedback {
+  border-radius: 16px !important;
+  border: 1px solid var(--glass-border) !important;
+  background: var(--surface) !important;
+}
+html.aurora-app .feedback.is-correct {
+  background: rgba(91, 214, 192, 0.16) !important;
+  border-color: rgba(31, 117, 96, 0.18) !important;
+}
+html.aurora-app .feedback.is-wrong {
+  background: rgba(255, 122, 168, 0.14) !important;
+  border-color: rgba(168, 68, 107, 0.18) !important;
+}
+html.aurora-app[data-color-theme="dark"] .feedback.is-correct {
+  background: rgba(91, 214, 192, 0.1) !important;
+  border-color: rgba(91, 214, 192, 0.22) !important;
+}
+html.aurora-app[data-color-theme="dark"] .feedback.is-wrong {
+  background: rgba(255, 122, 168, 0.1) !important;
+  border-color: rgba(255, 122, 168, 0.22) !important;
+}
+html.aurora-app .feedback__title {
+  font-weight: 800;
+}
+html.aurora-app .feedback.is-correct .feedback__title {
+  color: var(--success);
+}
+html.aurora-app .feedback.is-wrong .feedback__title {
+  color: var(--error-ink);
+}
+html.aurora-app .feedback__explain {
+  color: var(--ink-2);
+}
+
+html.aurora-app .summary-card {
+  background: var(--glass-strong) !important;
+  border: 1px solid var(--glass-border-strong) !important;
+  border-radius: 28px !important;
+  box-shadow: var(--shadow-lg) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+}
+html.aurora-app .summary-kicker {
+  color: var(--accent-strong);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 750;
+}
+html.aurora-app .summary-top h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+html.aurora-app .summary-sub { color: var(--muted); }
+html.aurora-app .summary-fact {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 14px;
+}
+html.aurora-app .summary-fact__icon,
+html.aurora-app .summary-fact__icon--green,
+html.aurora-app .summary-fact__icon--coral,
+html.aurora-app .summary-fact__icon--ochre,
+html.aurora-app .summary-fact__icon--ink {
+  background: var(--grad-soft);
+  color: var(--accent-strong);
+}
+html.aurora-app .summary-goal-done,
+html.aurora-app .summary-perfect {
+  background: rgba(91, 214, 192, 0.16);
+  border-color: rgba(31, 117, 96, 0.2);
+  color: var(--success);
+}
+html.aurora-app .score-ring__value { stroke: var(--accent); }
+html.aurora-app .score-ring__track { stroke: rgba(82, 58, 160, 0.11); }
+html.aurora-app .summary-wrong-row__num { color: var(--error-ink); }
+html.aurora-app .summary-wrong {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+}
+
+/* ── Тренажёр ───────────────────────────────────────────────────────────── */
+html.aurora-app .trainer-filter {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+}
+html.aurora-app .trainer-filter__note {
+  color: var(--muted);
+}
+html.aurora-app .trainer-filter__note a {
+  color: var(--accent);
+}
+html.aurora-app .daily-card {
+  background:
+    radial-gradient(120% 150% at 92% 0%, rgba(255, 255, 255, 0.3) 0%, transparent 55%),
+    var(--grad) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 22px 52px rgba(101, 72, 220, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
+}
+html.aurora-app .daily-card h2 { color: #fff; }
+html.aurora-app .daily-card__main > p { color: rgba(255, 255, 255, 0.84); }
+html.aurora-app .daily-card__facts span { color: rgba(255, 255, 255, 0.84); }
+html.aurora-app .daily-card .btn--primary {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #3a2a9e !important;
+  box-shadow: 0 10px 24px rgba(24, 16, 60, 0.2) !important;
+}
+html.aurora-app .daily-card .btn--primary:hover {
+  background: #fff !important;
+}
+html.aurora-app .daily-card__glyph {
+  opacity: 0.2;
+}
+html.aurora-app .mode-card {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+html.aurora-app .mode-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg) !important;
+  border-color: var(--glass-border-strong) !important;
+}
+html.aurora-app .mode-card__icon {
+  background: var(--grad-soft) !important;
+  color: var(--accent-strong) !important;
+  border-radius: 14px !important;
+}
+html.aurora-app .mode-card__ko,
+html.aurora-app .mode-card__meta,
+html.aurora-app .mode-card__note,
+html.aurora-app .mode-card__count {
+  color: var(--muted);
+}
+html.aurora-app .mode-card__icon svg { color: var(--accent-strong); }
+html.aurora-app .section-head__hint { color: var(--muted); }
+
+/* ── Аудирование ────────────────────────────────────────────────────────── */
+html.aurora-app .listen-page {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+html.aurora-app .listen-card {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 26px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+html.aurora-app .listen-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg) !important;
+  border-color: var(--glass-border-strong) !important;
+}
+html.aurora-app .listen-card--coral,
+html.aurora-app .listen-card--green,
+html.aurora-app .listen-card--ochre,
+html.aurora-app .listen-card--rose {
+  border-color: var(--glass-border) !important;
+}
+html.aurora-app .listen-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #fff !important;
+  background: var(--grad);
+  box-shadow: 0 10px 22px rgba(101, 72, 220, 0.28);
+}
+html.aurora-app .listen-card--green .listen-card__icon {
+  background: linear-gradient(135deg, #f08a3c, #ffb27a);
+}
+html.aurora-app .listen-card--ochre .listen-card__icon {
+  background: linear-gradient(135deg, #f08a3c, #ffb27a);
+}
+html.aurora-app .listen-card--rose .listen-card__icon {
+  background: linear-gradient(135deg, #c93e96, #ff8fd0);
+}
+html.aurora-app .listen-card__ko { color: var(--accent-strong); }
+html.aurora-app .listen-card__desc { color: var(--ink-2); }
+html.aurora-app .listen-card__meta,
+html.aurora-app .listen-card__hint,
+html.aurora-app .listen-card__progress-label {
+  color: var(--muted);
+}
+html.aurora-app .listen-card__foot {
+  border-top-color: var(--line) !important;
+}
+html.aurora-app .listen-card__progress {
+  background: transparent !important;
+  height: auto !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
+}
+html.aurora-app .listen-card__progress .mini-bar {
+  height: 6px !important;
+  background: rgba(82, 58, 160, 0.11) !important;
+  overflow: hidden;
+}
+html.aurora-app[data-color-theme="dark"] .listen-card__progress .mini-bar {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+html.aurora-app .listen-card__progress .mini-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--grad) !important;
+  border-radius: 999px;
+}
+html.aurora-app .listen-card .btn--primary {
+  background: var(--grad) !important;
+  color: #fff !important;
+}
+html.aurora-app .listen-level {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+}
+html.aurora-app .listen-level__num {
+  background: var(--grad-soft) !important;
+  color: var(--accent-strong) !important;
+  border-radius: 13px !important;
+}
+html.aurora-app .listen-level__desc,
+html.aurora-app .listen-level__meta,
+html.aurora-app .listen-level__best {
+  color: var(--muted);
+}
+html.aurora-app .listen-level__head b { color: var(--ink); }
+html.aurora-app .listen-levels { gap: 10px; }
+html.aurora-app .listen-layer {
+  background:
+    radial-gradient(900px 620px at 84% -10%, rgba(190, 160, 255, 0.55) 0%, transparent 62%),
+    radial-gradient(720px 520px at 102% 16%, rgba(145, 222, 255, 0.42) 0%, transparent 62%),
+    radial-gradient(900px 680px at 88% 82%, rgba(255, 190, 228, 0.42) 0%, transparent 66%),
+    rgba(244, 241, 255, 0.84) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+html.aurora-app[data-color-theme="dark"] .listen-layer {
+  background:
+    radial-gradient(900px 620px at 84% -10%, rgba(96, 70, 230, 0.45) 0%, transparent 62%),
+    radial-gradient(720px 520px at 102% 16%, rgba(40, 130, 200, 0.32) 0%, transparent 62%),
+    radial-gradient(900px 680px at 88% 82%, rgba(170, 50, 130, 0.24) 0%, transparent 66%),
+    rgba(14, 11, 30, 0.86) !important;
+}
+html.aurora-app .listen-shell {
+  max-width: none !important;
+  width: 100%;
+  margin: 0;
+}
+html.aurora-app .listen-stage {
+  border-radius: 26px;
+}
+html.aurora-app .listen-big {
+  background: var(--grad-soft) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px !important;
+  color: var(--ink) !important;
+}
+html.aurora-app .listen-big__label { color: var(--ink); }
+html.aurora-app .listen-top { background: color-mix(in srgb, var(--bg) 55%, transparent) !important; }
+html.aurora-app .notice,
+html.aurora-app .listen-numbers-note {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 16px !important;
+  color: var(--ink-2) !important;
+}
+html.aurora-app .listen-dialogue-result,
+html.aurora-app .listen-review {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+}
+html.aurora-app .listen-q {
+  border-radius: 18px;
+}
+html.aurora-app .listen-q__fb {
+  border-radius: 16px;
+}
+html.aurora-app .listen-transcript {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 18px !important;
+}
+html.aurora-app .listen-transcript__line { border-color: var(--line); }
+html.aurora-app .listen-speed {
+  background: var(--glass-strong) !important;
+  border-color: var(--glass-border) !important;
+  color: var(--ink-2) !important;
+  border-radius: 999px !important;
+}
+html.aurora-app .listen-speed.is-active,
+html.aurora-app .listen-speed[aria-pressed="true"] {
+  background: var(--accent-soft) !important;
+  color: var(--accent-strong) !important;
+  border-color: rgba(122, 79, 232, 0.3) !important;
+}
+
+/* ── Справочник (Quiet KB) ──────────────────────────────────────────────── */
+html.aurora-app .kb-page {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+html.aurora-app .kb-tree {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  padding: 14px 12px 16px !important;
+}
+html.aurora-app .kb-tree__head,
+html.aurora-app .kb-search {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+html.aurora-app .kb-search {
+  background: var(--glass-strong) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+html.aurora-app .kb-search input {
+  color: var(--ink) !important;
+}
+html.aurora-app .kb-search input::placeholder {
+  color: var(--faint) !important;
+}
+html.aurora-app .kb-group__summary,
+html.aurora-app .kb-sub__label {
+  color: var(--muted);
+}
+html.aurora-app .kb-link {
+  border-radius: 11px !important;
+  color: var(--ink-2) !important;
+  font-weight: 550;
+}
+html.aurora-app .kb-link:hover {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+}
+html.aurora-app .kb-link.is-active {
+  background: linear-gradient(135deg, rgba(78, 99, 245, 0.13), rgba(201, 62, 150, 0.1)) !important;
+  color: var(--accent-strong) !important;
+  font-weight: 750;
+  box-shadow: inset 2px 0 0 #7a4fe8;
+}
+html.aurora-app .kb-article {
+  background: var(--reading-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 28px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--reading-ink) !important;
+  padding: 30px 40px 34px !important;
+}
+html.aurora-app .kb-article__body {
+  max-width: 720px;
+  margin: 0 auto;
+}
+html.aurora-app .kb-head h1 {
+  color: var(--reading-ink);
+  font-size: clamp(28px, 3.2vw, 34px);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+html.aurora-app .kb-head__ko {
+  color: var(--muted);
+}
+html.aurora-app .kb-lead {
+  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+html.aurora-app .kb-article p {
+  color: var(--reading-ink);
+  font-size: 15px;
+  line-height: 1.73;
+}
+html.aurora-app .kb-article h2 {
+  color: var(--reading-ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+html.aurora-app .kb-article h2 svg {
+  color: var(--accent-strong) !important;
+}
+html.aurora-app .kb-article a:not(.btn):not(.kb-link):not(.kb-result):not(.kb-pill):not(.kb-prevnext__item):not(.kb-home-card) {
+  color: var(--accent) !important;
+  text-decoration-color: rgba(91, 69, 224, 0.3) !important;
+}
+html.aurora-app .kb-breadcrumbs a,
+html.aurora-app .kb-breadcrumbs span {
+  color: var(--muted);
+}
+html.aurora-app .kb-breadcrumbs a {
+  color: var(--accent);
+}
+html.aurora-app .kb-chip {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border);
+  color: var(--ink-2) !important;
+  font-size: 10.5px;
+  padding: 4px 10px;
+}
+html.aurora-app .kb-chip--soft {
+  background: var(--grad-soft) !important;
+  border-color: transparent !important;
+  color: var(--accent-strong) !important;
+}
+html.aurora-app .kb-chip--soft svg { color: var(--accent-strong) !important; }
+html.aurora-app .kb-chip--ok {
+  background: rgba(91, 214, 192, 0.16) !important;
+  color: var(--success) !important;
+  border-color: transparent !important;
+}
+html.aurora-app .kb-chip--star {
+  background: var(--gold-soft) !important;
+  color: var(--gold-ink) !important;
+  border-color: transparent !important;
+}
+html.aurora-app .kb-chip--rose {
+  background: rgba(255, 122, 168, 0.14) !important;
+  color: var(--error-ink) !important;
+  border-color: transparent !important;
+}
+html.aurora-app .kb-chip--muted {
+  background: transparent !important;
+  border: 1px dashed var(--line-strong) !important;
+  color: var(--muted) !important;
+}
+html.aurora-app .kb-home-card {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+html.aurora-app .kb-home-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg) !important;
+  border-color: var(--glass-border-strong) !important;
+}
+html.aurora-app .kb-home-card__icon {
+  background: var(--grad-soft) !important;
+  color: var(--accent-strong) !important;
+  border-radius: 13px !important;
+}
+html.aurora-app .kb-home-card h3 { color: var(--ink); }
+html.aurora-app .kb-home-card p { color: var(--muted); }
+html.aurora-app .kb-callout {
+  background: var(--grad-soft) !important;
+  border: 1px solid rgba(122, 79, 232, 0.16) !important;
+  border-radius: 16px !important;
+  color: var(--ink-2) !important;
+}
+html.aurora-app .kb-callout b,
+html.aurora-app .kb-callout strong { color: var(--accent-strong); }
+html.aurora-app .kb-pill {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--ink-2) !important;
+  border-radius: 999px !important;
+}
+html.aurora-app .kb-pill:hover {
+  background: var(--glass-strong) !important;
+  color: var(--accent-strong) !important;
+  border-color: rgba(122, 79, 232, 0.3) !important;
+}
+html.aurora-app .kb-foot,
+html.aurora-app .kb-source,
+html.aurora-app .kb-related,
+html.aurora-app .kb-prevnext {
+  border-color: var(--line) !important;
+  color: var(--muted);
+}
+html.aurora-app .kb-prevnext__item {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 16px !important;
+}
+html.aurora-app .kb-prevnext__item:hover {
+  background: var(--glass-strong) !important;
+  border-color: rgba(122, 79, 232, 0.3) !important;
+}
+html.aurora-app .kb-mobile-bar {
+  background: color-mix(in srgb, var(--bg) 65%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-color: var(--glass-border) !important;
+}
+html.aurora-app .kb-tree-toggle,
+html.aurora-app .kb-mobile-search {
+  background: var(--glass-strong) !important;
+  border-color: var(--glass-border) !important;
+  color: var(--ink-2) !important;
+}
+html.aurora-app .kb-backdrop {
+  background: rgba(14, 11, 30, 0.45) !important;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+/* ── Награды ────────────────────────────────────────────────────────────── */
+html.aurora-app .woori-rewards .w-hp,
+html.aurora-app .w-settings-group,
+html.aurora-app .w-mentor-card,
+html.aurora-app .w-ach,
+html.aurora-app .w-gallery,
+html.aurora-app .w-gifs {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+}
+html.aurora-app .w-hp__num b,
+html.aurora-app .w-mission__bar span,
+html.aurora-app .w-mentor__bar span {
+  color: var(--accent-strong);
+}
+html.aurora-app .w-hp__num {
+  background: none;
+}
+html.aurora-app .w-hp__num b {
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html.aurora-app .w-hp__foot {
+  border-top-color: var(--line) !important;
+}
+html.aurora-app .w-hp__hint {
+  color: var(--muted);
+}
+html.aurora-app .w-mentor-card__img {
+  background: var(--surface) !important;
+  border-radius: 50%;
+}
+html.aurora-app .w-mentor-card.is-locked {
+  opacity: 0.72;
+}
+html.aurora-app .w-mentor-card__lock {
+  background: var(--glass-strong) !important;
+  color: var(--ink-2) !important;
+}
+html.aurora-app .w-badge {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--ink-2) !important;
+}
+html.aurora-app .w-ach__icon {
+  background: var(--grad-soft) !important;
+  color: var(--accent-strong) !important;
+  border-radius: 12px !important;
+}
+html.aurora-app .w-ach__state {
+  color: var(--muted);
+}
+html.aurora-app .w-gif {
+  border-radius: 18px !important;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+}
+html.aurora-app .w-gallery-empty {
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px dashed var(--line-strong);
+}
+
+/* ── Прогресс ───────────────────────────────────────────────────────────── */
+html.aurora-app .progress-stats {
+  gap: 10px;
+}
+html.aurora-app .progress-stat {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-sm) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+}
+html.aurora-app .progress-stat__icon {
+  background: var(--grad-soft) !important;
+  color: var(--accent-strong) !important;
+  border-radius: 12px !important;
+}
+html.aurora-app .progress-stat__icon--flame {
+  background: var(--gold-soft) !important;
+  color: var(--gold-ink) !important;
+}
+html.aurora-app .chart-panel,
+html.aurora-app .progress-col .panel {
+  border-radius: 26px !important;
+}
+html.aurora-app .panel__head h2,
+html.aurora-app .progress-col h3 {
+  color: var(--ink);
+}
+html.aurora-app .panel__note,
+html.aurora-app .panel__count,
+html.aurora-app .w-muted,
+html.aurora-app .chart-legend {
+  color: var(--muted);
+}
+html.aurora-app .progress-grid {
+  gap: 14px;
+}
+html.aurora-app .progress-col .panel,
+html.aurora-app .panel--listening {
+  background: var(--glass) !important;
+}
+html.aurora-app .bar-col__bar {
+  background: rgba(82, 58, 160, 0.1) !important;
+}
+html.aurora-app[data-color-theme="dark"] .bar-col__bar {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+html.aurora-app .bar-col__bar span {
+  background: var(--grad) !important;
+}
+html.aurora-app .listen-progress-row {
+  border-color: var(--line);
+}
+html.aurora-app .listen-progress-row__icon {
+  background: var(--grad-soft) !important;
+  color: var(--accent-strong) !important;
+  border-radius: 11px !important;
+}
+html.aurora-app .w-setting-actions .btn--ghost {
+  background: var(--glass-strong) !important;
+}
+
+/* ── Настройки ──────────────────────────────────────────────────────────── */
+html.aurora-app .woori-settings .w-settings-group {
+  border-radius: 24px !important;
+}
+html.aurora-app .w-settings-group__title {
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+html.aurora-app .w-setting-row {
+  border-color: var(--line) !important;
+}
+html.aurora-app .w-setting-row > div > b {
+  color: var(--ink);
+}
+html.aurora-app .w-setting-row > div > span {
+  color: var(--muted);
+}
+html.aurora-app .w-theme-btn,
+html.aurora-app .w-goal-btn {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--ink-2) !important;
+  border-radius: 999px !important;
+  font-weight: 700;
+}
+html.aurora-app .w-theme-btn.is-active,
+html.aurora-app .w-goal-btn.is-active {
+  background: var(--grad-soft) !important;
+  border-color: rgba(122, 79, 232, 0.35) !important;
+  color: var(--accent-strong) !important;
+}
+html.aurora-app .w-pill {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--ink-2) !important;
+}
+html.aurora-app .w-version {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--muted) !important;
+}
+html.aurora-app .w-settings-foot {
+  color: var(--muted);
+}
+html.aurora-app .w-setting-row--danger {
+  border-color: rgba(168, 68, 107, 0.18) !important;
+}
+
+
+/* BTS-награда в итоге (w-reward) */
+html.aurora-app .w-reward {
+  background: linear-gradient(135deg, rgba(78, 99, 245, 0.1) 0%, rgba(201, 62, 150, 0.08) 55%, rgba(255, 255, 255, 0.55) 100%) !important;
+  border: 1px solid rgba(122, 79, 232, 0.2) !important;
+  border-radius: 20px !important;
+  padding: 11px 13px !important;
+}
+html.aurora-app[data-color-theme="dark"] .w-reward {
+  background: linear-gradient(135deg, rgba(120, 140, 255, 0.16) 0%, rgba(230, 100, 180, 0.1) 60%, rgba(255, 255, 255, 0.03) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html.aurora-app .w-reward__gif {
+  border-radius: 16px !important;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 10px 24px rgba(82, 58, 160, 0.18);
+  background: var(--surface);
+}
+html.aurora-app .w-reward__text .eyebrow {
+  color: var(--accent-strong) !important;
+  font-size: 10px !important;
+}
+html.aurora-app .w-reward__text b {
+  font-weight: 800;
+  color: var(--ink);
+}
+html.aurora-app .w-reward__hp {
+  background: var(--gold-soft) !important;
+  color: var(--gold-ink) !important;
+  border: 1px solid transparent !important;
+  font-weight: 750;
+}
+html.aurora-app .w-reward__hp svg { color: #e08a3c; }
+
+/* ── Прочее / модалки ───────────────────────────────────────────────────── */
+html.aurora-app .modal-backdrop,
+html.aurora-app .sheet-backdrop {
+  background: rgba(14, 11, 30, 0.48) !important;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+html.aurora-app .toast {
+  background: rgba(18, 15, 38, 0.94) !important;
+  color: #f4f1ff !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px !important;
+}
+html.aurora-app .w-greeting,
+html.aurora-app .w-day,
+html.aurora-app .w-mentor,
+html.aurora-app .w-mission,
+html.aurora-app .w-quick,
+html.aurora-app .w-bts,
+html.aurora-app .w-course-card,
+html.aurora-app .w-listen-card {
+  border-radius: 24px;
+}
+
+/* ── Адаптивность главной ───────────────────────────────────────────────── */
+@media (max-width: 899px) {
+  .aurora-hero {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-top: 6px;
+  }
+  .aurora-hero__art {
+    order: 2;
+    min-height: 280px;
+    margin-top: -4px;
+  }
+  .aurora-art-photo {
+    width: 168px;
+    height: 168px;
+    border-radius: 38px;
+  }
+  .aurora-art-photo img {
+    border-radius: 33px;
+  }
+  .aurora-quote {
+    left: 0;
+    bottom: -4px;
+    width: min(280px, 78%);
+  }
+  .aurora-orb--1 { width: 240px; height: 240px; right: 14px; }
+  .aurora-shape--cube { width: 46px; height: 46px; right: 18px; top: 18px; }
+  .aurora-shape--pill { left: 18px; top: 36px; width: 58px; }
+  .aurora-spark--1 { right: 54px; top: 8px; }
+  .aurora-spark--2 { left: 34px; top: 80px; }
+  .aurora-spark--3 { right: 8px; top: 120px; }
+  .aurora-stats-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 0;
+    padding: 10px 6px;
+    margin-top: 14px;
+  }
+  .aurora-stat-item { padding: 7px 12px; }
+  .aurora-stat-item + .aurora-stat-item::before { display: none; }
+  .aurora-stat-item:nth-child(even)::before {
+    display: block;
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    height: auto;
+    background: var(--line);
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+  }
+  .aurora-stat-item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+    padding-top: 11px;
+    margin-top: 3px;
+  }
+  .aurora-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .aurora-continue-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 13px;
+    border-radius: 20px;
+  }
+  .aurora-continue-card__top { flex-shrink: 0; }
+  .aurora-continue-card__pct { display: none; }
+  .aurora-continue-card__title { font-size: 13.5px; }
+  .aurora-continue-card__meta { font-size: 10.5px; }
+  .aurora-continue-card__bottom {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .aurora-continue-card__bottom .bar { flex: none; height: 4px; }
+  .aurora-continue-card__bottom > .icon { display: none; }
+  .aurora-continue-card__bottom .aurora-chip { align-self: flex-start; }
+  .aurora-mentor-strip {
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 11px 12px;
+    border-radius: 20px;
+  }
+  .aurora-mentor-bar { display: none; }
+  .aurora-mentor-link { margin-left: auto; }
+  html.aurora-app .daily-card { border-radius: 24px !important; }
+  html.aurora-app .kb-article { padding: 18px 16px 24px !important; border-radius: 22px !important; }
+  html.aurora-app .mode-grid { gap: 10px; }
+}
+
+@media (max-width: 620px) {
+  .aurora-hero__title {
+    font-size: 36px;
+    letter-spacing: -0.04em;
+  }
+  .aurora-hero__sub {
+    font-size: 13.5px;
+    margin-bottom: 16px;
+  }
+  .aurora-hero__actions .aurora-btn {
+    height: 44px;
+    padding: 0 16px;
+    font-size: 12.5px;
+  }
+  .aurora-hero__art { min-height: 250px; }
+  .aurora-art-photo {
+    width: 150px;
+    height: 150px;
+    border-radius: 34px;
+  }
+  .aurora-art-photo img { border-radius: 29px; }
+  .aurora-quote {
+    padding: 11px 12px 10px;
+    border-radius: 17px;
+    bottom: 0;
+  }
+  .aurora-quote__ru { font-size: 13px; }
+  .aurora-quote__ko { font-size: 12px; }
+  .aurora-orb--2 { width: 98px; height: 98px; left: 2px; bottom: 52px; }
+  .aurora-orb--3 { width: 56px; height: 56px; bottom: 52px; }
+  .aurora-stat-icon { width: 34px; height: 34px; border-radius: 11px; }
+  .aurora-stat-val { font-size: 14px; }
+  .aurora-stat-label { font-size: 9px; }
+  .aurora-stat-item { gap: 8px; padding: 6px 8px; }
+  .aurora-section-head { margin-top: 24px; }
+  .aurora-section-head h2 { font-size: 17px; }
+  .aurora-mentor-strip { border-radius: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.aurora-app *,
+  html.aurora-app *::before,
+  html.aurora-app *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
