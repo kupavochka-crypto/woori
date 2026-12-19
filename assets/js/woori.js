@@ -11,7 +11,7 @@
 
   const GOAL_OPTIONS = [8, 12, 15, 20, 30];
   const DEFAULT_GOAL = 12;
-  const VERSION = "v0.6 · Aurora";
+  const VERSION = "v0.7 · Aurora";
 
   const TABS = [
     { route: "home", href: "#/home", label: "Главная", ko: "홈", icon: "home" },

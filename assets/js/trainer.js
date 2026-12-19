@@ -7,7 +7,10 @@
   const Store = KO.Store;
   const { shuffle, normalizeText } = KO.UI;
 
-  const WORDS_CYCLE = ["choice_ko_ru", "listen", "choice_ru_ko", "type_ru"];
+  const WORDS_CYCLE = ["choice_ko_ru", "listen", "choice_ru_ko", "type_ru"]; // оставлено для совместимости
+  const CORE_WORD_TYPES = ["choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "type_ru"];
+  const EXAMPLE_WORD_TYPES = ["example_ru", "example_ko"];
+  const CHOICE_QTYPES = ["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"];
   const READING_TARGET = 8;
   const DAILY_TARGET = 12;
   const TEST_TARGET = 10;
@@ -112,6 +115,35 @@
     return out;
   }
 
+  // Дистракторы для вопросов по примерам: предложения других слов (с переводом).
+  function exampleDistractors(word, field, count = 3) {
+    const ex = word.example || {};
+    const pool = shuffle(
+      DATA.vocab.filter(
+        (w) =>
+          w.id !== word.id &&
+          w.example &&
+          w.example.ko &&
+          w.example.ru &&
+          w.example[field] &&
+          w.example[field] !== ex[field]
+      )
+    );
+    const sameTopic = pool.filter((w) => w.topic === word.topic);
+    const sameLesson = pool.filter((w) => w.topic !== word.topic && w.lesson === word.lesson);
+    const rest = pool.filter((w) => w.topic !== word.topic && w.lesson !== word.lesson);
+    const ordered = [...sameTopic, ...sameLesson, ...rest];
+    const out = [];
+    const seen = new Set([ex[field]]);
+    for (const w of ordered) {
+      if (out.length >= count) break;
+      if (seen.has(w.example[field])) continue;
+      seen.add(w.example[field]);
+      out.push(w);
+    }
+    return out;
+  }
+
   function splitSyllables(ko) {
     return Array.from(ko.replace(/\s+/g, ""));
   }
@@ -207,6 +239,71 @@
         accepted: [word.ru, ...(word.accept || [])],
         placeholder: "Ваш перевод…"
       });
+    } else if (qtype === "listen_ko") {
+      const { options, answerIndex } = buildOptions(
+        word.ko,
+        wordDistractors(word, "ko", 3).map((w) => w.ko)
+      );
+      Object.assign(q, {
+        prompt: "Прослушайте и выберите слово",
+        instruction: "Можно прослушать ещё раз",
+        displayKo: null,
+        displayRu: null,
+        options,
+        answerIndex,
+        answerText: word.ko,
+        audio: audioWord,
+        autoPlay: true
+      });
+    } else if (qtype === "example_ru" || qtype === "example_ko") {
+      const ex = word.example;
+      if (!ex || !ex.ko || !ex.ru) {
+        // На всякий случай: если примера нет — откатываемся к обычному выбору перевода.
+        const { options, answerIndex } = buildOptions(word.ru, wordDistractors(word, "ru", 3).map((w) => w.ru));
+        Object.assign(q, {
+          qtype: "choice_ko_ru",
+          prompt: "Что это значит?",
+          instruction: "Выберите перевод",
+          displayKo: word.ko,
+          displayRu: null,
+          options,
+          answerIndex,
+          answerText: word.ru,
+          audio: audioWord
+        });
+      } else if (qtype === "example_ru") {
+        const { options, answerIndex } = buildOptions(
+          ex.ru,
+          exampleDistractors(word, "ru", 3).map((w) => w.example.ru)
+        );
+        Object.assign(q, {
+          prompt: "Что означает предложение?",
+          instruction: "Выберите перевод",
+          displayKo: ex.ko,
+          displayRu: null,
+          options,
+          answerIndex,
+          answerText: ex.ru,
+          audio: { kind: "example", id: word.id, text: ex.ko },
+          autoPlay: false
+        });
+      } else {
+        const { options, answerIndex } = buildOptions(
+          ex.ko,
+          exampleDistractors(word, "ko", 3).map((w) => w.example.ko)
+        );
+        Object.assign(q, {
+          prompt: "Выберите корейское предложение",
+          instruction: "Какое предложение соответствует переводу?",
+          displayKo: null,
+          displayRu: ex.ru,
+          options,
+          answerIndex,
+          answerText: ex.ko,
+          audio: null,
+          autoPlay: false
+        });
+      }
     } else if (qtype === "type_ko") {
       Object.assign(q, {
         prompt: "Напишите слово по-корейски",
@@ -368,12 +465,31 @@
   }
 
   // ── Сборка наборов вопросов ─────────────────────────────────────────────
-  function buildVocabQuestions(target, opts, cycle = WORDS_CYCLE) {
+  // Тип вопроса выбирается случайно, но с балансом по сессии и без повтора прошлого типа.
+  // Это убирает предсказуемую последовательность «выбор → аудио → выбор → ввод».
+  function buildVocabQuestions(target, opts, fixedTypes = null) {
     const words = eligibleWords(opts);
     const picked = pickItems(words, (w) => Store.itemKey("vocab", w.id), target);
-    return picked.map((p, i) =>
-      makeVocabQuestion(p.item, cycle[i % cycle.length], { srs: p.srs, bonus: !p.srs })
-    );
+    const usedCount = {};
+    return picked.map((p) => {
+      const word = p.item;
+      if (fixedTypes) {
+        const ft = fixedTypes[picked.indexOf(p) % fixedTypes.length];
+        return makeVocabQuestion(word, ft, { srs: p.srs, bonus: !p.srs });
+      }
+      const item = Store.getItem(p.key);
+      const hasExample = !!(word.example && word.example.ko && word.example.ru);
+      let allowed = CORE_WORD_TYPES.concat(hasExample ? EXAMPLE_WORD_TYPES : []);
+      // Не повторяем тот же тип вопроса, что был у слова в прошлый раз (если есть альтернатива).
+      let candidates = item && item.lastQtype ? allowed.filter((t) => t !== item.lastQtype) : allowed;
+      if (!candidates.length) candidates = allowed;
+      // Баланс: среди допустимых типов выбираем те, что реже встречались в этой сессии.
+      const min = Math.min(...candidates.map((t) => usedCount[t] || 0));
+      candidates = candidates.filter((t) => (usedCount[t] || 0) === min);
+      const qtype = candidates[Math.floor(Math.random() * candidates.length)];
+      usedCount[qtype] = (usedCount[qtype] || 0) + 1;
+      return makeVocabQuestion(word, qtype, { srs: p.srs, bonus: !p.srs });
+    });
   }
 
   function buildGrammarQuestions(target, opts, filter = {}) {
@@ -434,21 +550,39 @@
     const usedKeys = new Set();
 
     function takeExample(rule) {
-      const candidates = rule.examples
+      let candidates = rule.examples
         .map((_, i) => i)
         .filter((i) => !usedExamples.has(`${rule.id}:${i}`));
       if (!candidates.length) return -1;
+      const item = Store.getItem(Store.itemKey("reading", rule.id));
+      // Не показываем примеры, которые уже были в последних прохождениях этого правила.
+      const recent = item
+        ? Array.isArray(item.recentExampleIndexes)
+          ? item.recentExampleIndexes
+          : Number.isInteger(item.lastExampleIndex)
+            ? [item.lastExampleIndex]
+            : []
+        : [];
+      if (recent.length) {
+        const fresh = candidates.filter((i) => !recent.includes(i));
+        if (fresh.length) candidates = fresh;
+      }
       return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
     for (const p of picked) {
       if (questions.length >= target) break;
       const rule = p.item;
+      const item = Store.getItem(p.key);
+      const lastType = item && item.lastQtype;
+      const otherType =
+        lastType === "read_choice" ? "listen_choice" : lastType === "listen_choice" ? "read_choice" : null;
       let types;
-      if (p.srs) {
-        types = perRule >= 2 ? ["read_choice", "listen_choice"] : [Math.random() < 0.55 ? "read_choice" : "listen_choice"];
+      if (p.srs && perRule >= 2) {
+        types = ["read_choice", "listen_choice"];
+        if (Math.random() < 0.5) types.reverse();
       } else {
-        types = [Math.random() < 0.5 ? "read_choice" : "listen_choice"];
+        types = [otherType || (Math.random() < 0.5 ? "read_choice" : "listen_choice")];
       }
       let made = 0;
       const limit = p.srs ? perRule : 1;
@@ -470,7 +604,10 @@
     while (questions.length < target && guard < 200) {
       guard += 1;
       const rule = rules[Math.floor(Math.random() * rules.length)];
-      const qtype = Math.random() < 0.5 ? "read_choice" : "listen_choice";
+      const ruleItem = Store.getItem(Store.itemKey("reading", rule.id));
+      const lastType = ruleItem && ruleItem.lastQtype;
+      const qtype =
+        lastType === "read_choice" ? "listen_choice" : lastType === "listen_choice" ? "read_choice" : Math.random() < 0.5 ? "read_choice" : "listen_choice";
       const exIndex = takeExample(rule);
       if (exIndex < 0) continue;
       const q = makeReadingQuestion(rule, exIndex, qtype, { srs: false, bonus: true });
@@ -495,10 +632,22 @@
       if (opts.lessonId && g.lesson !== opts.lessonId) return false;
       return e.type === "build";
     });
-    const buildPicked = pickItems(buildExs, (e) => Store.itemKey("grammar", e.grammarId), 2);
+    // Выбираем 2 правила с заданиями на сборку (due → новые → закрепление),
+    // а внутри правила — случайное build-упражнение, по возможности не последнее.
+    const buildRules = [...new Set(buildExs.map((e) => e.grammarId))].map((gid) => ({ gid }));
+    const buildPicked = pickItems(buildRules, (r) => Store.itemKey("grammar", r.gid), 2);
     for (const p of buildPicked) {
       if (questions.length >= target) break;
-      questions.push(makeGrammarQuestion(p.item, { srs: p.srs, bonus: !p.srs }));
+      const exs = buildExs.filter((e) => e.grammarId === p.item.gid);
+      if (!exs.length) continue;
+      const item = Store.getItem(p.key);
+      let candidates = exs.slice();
+      if (candidates.length > 1 && item && item.lastExerciseId) {
+        const withoutLast = candidates.filter((e) => e.id !== item.lastExerciseId);
+        if (withoutLast.length) candidates = withoutLast;
+      }
+      const ex = candidates[Math.floor(Math.random() * candidates.length)];
+      questions.push(makeGrammarQuestion(ex, { srs: p.srs, bonus: !p.srs }));
     }
 
     // 2 слова на сборку из слогов + 4 на ввод перевода.
@@ -623,21 +772,20 @@
     if (mode === "daily") {
       isDaily = true;
       questions = [
-        ...buildVocabQuestions(6, opts, WORDS_CYCLE),
+        ...buildVocabQuestions(6, opts),
         ...buildGrammarQuestions(3, opts),
         ...buildReadingQuestions(3, opts, 1)
       ];
       fillDaily(questions, opts, DAILY_TARGET);
-      shuffle(questions);
       title = `Тренировка дня${lessonSuffix(opts)}`;
       subtitle = opts.lessonId
         ? `Слова, грамматика и чтение: ${Store.lessonLabel(opts.lessonId)}`
         : "Слова, грамматика и чтение по пройденным урокам";
     } else if (mode === "words") {
-      questions = buildVocabQuestions(10, opts, WORDS_CYCLE);
+      questions = buildVocabQuestions(10, opts);
       const topic = opts.topicId ? maps.topicMap[opts.topicId] : null;
       title = topic ? `Слова · ${topic.title}` : `Слова${lessonSuffix(opts)}`;
-      subtitle = topic ? "Слова темы: выбор, аудирование и ввод" : "Карточки, выбор, аудирование и ввод";
+      subtitle = topic ? "Слова темы: выбор, аудирование, примеры и ввод" : "Выбор, аудирование, примеры и ввод — в случайном порядке";
     } else if (mode === "review") {
       questions = buildReviewQuestions();
       const points = eligibleGrammar({});
@@ -662,12 +810,11 @@
     } else if (mode === "test") {
       isTest = true;
       questions = [
-        ...buildVocabQuestions(5, opts, WORDS_CYCLE),
+        ...buildVocabQuestions(5, opts),
         ...buildGrammarQuestions(3, opts),
         ...buildReadingQuestions(2, opts, 1)
       ];
       fillDaily(questions, opts, TEST_TARGET);
-      shuffle(questions);
       title = `Мини-тест${lessonSuffix(opts)}`;
       subtitle = "Смешанные задания по пройденному — как маленький экзамен";
     } else if (mode === "mistakes") {
@@ -684,6 +831,7 @@
     }
 
     if (!questions.length) return null;
+    questions = shuffle(questions); // порядок вопросов не зависит от порядка due/new и режима
 
     return {
       id: `s_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -714,11 +862,7 @@
     let correct = false;
     let userText = "";
 
-    if (
-      ["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen"].includes(
-        question.qtype
-      )
-    ) {
+    if (CHOICE_QTYPES.includes(question.qtype)) {
       const idx = response && typeof response.index === "number" ? response.index : -1;
       userText = idx >= 0 && question.options && question.options[idx] !== undefined ? question.options[idx] : "—";
       correct = idx === question.answerIndex;
@@ -743,10 +887,21 @@
 
   function recordAnswer(session, question, result) {
     Store.recordActivity(result.correct);
+    let extra;
+    if (question.kind === "grammar") extra = { lastExerciseId: question.exerciseId };
+    else if (question.kind === "reading") {
+      const prev = Store.getItem(question.itemKey);
+      const recent = [question.exampleIndex, ...((prev && prev.recentExampleIndexes) || [])]
+        .filter((v, i, a) => a.indexOf(v) === i)
+        .slice(0, 4);
+      extra = { lastExampleIndex: question.exampleIndex, lastQtype: question.qtype, recentExampleIndexes: recent };
+    }
+    else if (question.kind === "vocab") extra = { lastQtype: question.qtype };
     if (question.srs && !session.updated.includes(question.itemKey)) {
-      const extra = question.kind === "grammar" ? { lastExerciseId: question.exerciseId } : undefined;
       Store.recordItem(question.itemKey, result.correct, extra);
       session.updated.push(question.itemKey);
+    } else if (extra) {
+      Store.rememberItem(question.itemKey, extra);
     }
     const key = question.mistakeKey || question.mistake.key;
     if (result.correct) {
@@ -819,14 +974,16 @@
       words: {
         title: "Слова",
         ko: "단어",
-        desc: "Карточки, выбор, аудирование и ввод перевода.",
+        desc: "Выбор, аудирование, примеры и ввод перевода — типы вопросов перемешиваются.",
         icon: "cards",
         accent: "coral",
         count: 10,
         due: wStats.due,
         fresh: wStats.fresh,
         ready: lessonOk && words.length > 0,
-        note: words.length ? `В программе: ${words.length} слов` : "Нет слов в пройденных уроках"
+        note: words.length
+          ? `В программе: ${words.length} слов · ${words.filter((w) => w.example && w.example.ko && w.example.ru).length} с примерами`
+          : "Нет слов в пройденных уроках"
       },
       grammar: {
         title: "Грамматика",
@@ -838,7 +995,12 @@
         due: gStats.due,
         fresh: gStats.fresh,
         ready: lessonOk && grammar.length > 0,
-        note: grammar.length ? `В программе: ${grammar.length} правил` : "Нет правил в пройденных уроках"
+        note: grammar.length
+          ? `В программе: ${grammar.length} правил · ${DATA.grammarExercises.filter((e) => {
+              const g = maps.grammarMap[e.grammarId];
+              return g && covered.has(g.lesson) && (!opts.lessonId || g.lesson === opts.lessonId) && (!opts.grammarId || g.id === opts.grammarId);
+            }).length} упражнений`
+          : "Нет правил в пройденных уроках"
       },
       reading: {
         title: "Чтение",
@@ -850,7 +1012,9 @@
         due: rStats.due,
         fresh: rStats.fresh,
         ready: lessonOk && reading.length > 0,
-        note: reading.length ? `В программе: ${reading.length} правил чтения` : "Нет правил чтения в пройденных уроках"
+        note: reading.length
+          ? `В программе: ${reading.length} правил · ${reading.reduce((n, r) => n + (r.examples ? r.examples.length : 0), 0)} примеров`
+          : "Нет правил чтения в пройденных уроках"
       },
       writing: {
         title: "Письмо и ввод",

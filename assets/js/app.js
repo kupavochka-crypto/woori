@@ -648,7 +648,7 @@
 
   function canCheck(q, ui) {
     if (!q || !ui) return false;
-    if (["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen"].includes(q.qtype)) {
+    if (["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"].includes(q.qtype)) {
       return ui.selected !== null;
     }
     if (q.qtype === "build" || q.qtype === "syllables") {
@@ -661,7 +661,7 @@
   }
 
   function buildResponse(q, ui) {
-    if (["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen"].includes(q.qtype)) {
+    if (["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"].includes(q.qtype)) {
       return { type: "index", index: ui.selected };
     }
     if (q.qtype === "build" || q.qtype === "syllables") {
@@ -687,7 +687,8 @@
   function optionsHtml(q, ui) {
     const isError = q.kind === "grammar" && q.qtype === "error";
     const isParticles = q.kind === "grammar" && q.qtype === "particle";
-    const layout = isError ? "options--stack" : isParticles ? "options--pills" : "options--grid";
+    const isLong = q.qtype === "example_ko" || q.qtype === "example_ru";
+    const layout = isError || isLong ? "options--stack" : isParticles ? "options--pills" : "options--grid";
     return `<div class="options ${layout}">
       ${q.options
         .map((opt, idx) => {
@@ -780,6 +781,21 @@
       } else if (q.qtype === "listen") {
         parts.push(listenHero(q));
         parts.push(optionsHtml(q, ui));
+      } else if (q.qtype === "listen_ko") {
+        parts.push(listenHero(q));
+        parts.push(optionsHtml(q, ui));
+      } else if (q.qtype === "example_ru") {
+        parts.push(`<div class="quiz-display quiz-display--ko">
+          <div class="quiz-word quiz-word--example">${esc(q.example.ko)}</div>
+          <div class="quiz-word-meta"><span class="pos">Пример · ${esc(q.word.pos)}</span>${UI.audioButton(q.audio, { label: "Прослушать предложение", small: true })}</div>
+        </div>`);
+        parts.push(optionsHtml(q, ui));
+      } else if (q.qtype === "example_ko") {
+        parts.push(`<div class="quiz-display quiz-display--ru">
+          <div class="quiz-word quiz-word--ru quiz-word--example">${esc(q.example.ru)}</div>
+          <div class="quiz-word-meta"><span class="pos">Выберите корейское предложение</span></div>
+        </div>`);
+        parts.push(optionsHtml(q, ui));
       } else if (q.qtype === "type_ru" || q.qtype === "type_ko") {
         parts.push(`<div class="quiz-display quiz-display--${q.qtype === "type_ru" ? "ko" : "ru"}">
           <div class="quiz-word ${q.qtype === "type_ko" ? "quiz-word--ru" : ""}">${esc(q.qtype === "type_ru" ? q.word.ko : q.word.ru)}</div>
@@ -865,7 +881,7 @@
 
   function quizHint(q, ui) {
     if (ui.checked) return "";
-    if (["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen"].includes(q.qtype)) {
+    if (["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"].includes(q.qtype)) {
       return "Можно выбрать клавишами 1–4";
     }
     if (q.qtype === "type_ru" || q.qtype === "type_ko") return "Enter — проверить";

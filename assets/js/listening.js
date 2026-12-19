@@ -834,13 +834,23 @@
     S.slow = false;
     const { section, level } = found;
     if (level.kind === "dialogues") {
+      // Каждое прохождение — новый порядок диалогов, вопросов и вариантов ответа.
+      // Текст диалога и порядок реплик при этом сохраняются.
+      const dialogues = shuffle(
+        (level.dialogues || []).map((d) => ({
+          ...d,
+          questions: shuffle(
+            (d.questions || []).map((qq) => ({ ...qq, options: shuffle((qq.options || []).slice()) }))
+          )
+        }))
+      );
       S.session = {
         section,
         level,
         kind: "dialogues",
-        dialogues: level.dialogues || [],
+        dialogues,
         dIndex: 0,
-        answers: (level.dialogues || []).map((d) => new Array((d.questions || []).length).fill(null)),
+        answers: dialogues.map((d) => new Array((d.questions || []).length).fill(null)),
         checked: false,
         startedAt: Date.now(),
         done: false,

@@ -167,6 +167,14 @@
   }
 
   // ── Запись результатов ───────────────────────────────────────────────────
+  // Обновить «последний показанный» вариант (тип вопроса, упражнение, пример),
+  // не меняя расписание SRS. Нужно, чтобы бонусные/повторные вопросы тоже не повторялись подряд.
+  function rememberItem(key, extra) {
+    if (!key || !extra || typeof extra !== "object" || !progress.items[key]) return;
+    progress.items[key] = { ...progress.items[key], ...extra };
+    save();
+  }
+
   function recordItem(key, correct, extra) {
     const prev = progress.items[key] || {
       box: 0,
@@ -556,6 +564,7 @@
     itemKey,
     lessonLabel,
     getItem,
+    rememberItem,
     isDue,
     isNew,
     status,
