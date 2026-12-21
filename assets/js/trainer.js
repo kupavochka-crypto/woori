@@ -10,7 +10,7 @@
   const WORDS_CYCLE = ["choice_ko_ru", "listen", "choice_ru_ko", "type_ru"]; // оставлено для совместимости
   const CORE_WORD_TYPES = ["choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "type_ru"];
   const EXAMPLE_WORD_TYPES = ["example_ru", "example_ko"];
-  const CHOICE_QTYPES = ["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"];
+  const CHOICE_QTYPES = ["choice", "particle", "error", "context_choice", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"];
   const READING_TARGET = 8;
   const DAILY_TARGET = 12;
   const TEST_TARGET = 10;
@@ -175,6 +175,7 @@
       bonus: !!flags.bonus,
       lessonId: word.lesson,
       topicId: word.topic,
+      kbPath: word.kbPath || `lexicon/${word.topic}`,
       autoPlay: false,
       audio: null,
       explanation: word.note || "",
@@ -337,7 +338,8 @@
       ref: { wordId: word.id, qtype },
       label: `${word.ko} — ${word.ru}`,
       short: word.ko,
-      prompt: q.prompt
+      prompt: q.prompt,
+      kbPath: q.kbPath
     };
     q.title = word.ko;
     return q;
@@ -359,12 +361,14 @@
       prompt: exercise.prompt,
       explanation: exercise.explanation,
       audio: { kind: "exercise", id: exercise.id, text: exercise.audioText },
+      example: { ko: exercise.audioText || "", ru: exercise.exampleRu || "" },
+      kbPath: exercise.kbPath || grammar.kbPath || `grammar/${grammar.id}`,
       autoPlay: false
     };
 
-    if (exercise.type === "build") {
+    if (exercise.type === "build" || exercise.type === "transform") {
       Object.assign(q, {
-        instruction: "Нажимайте на слова в правильном порядке",
+        instruction: exercise.type === "transform" ? "Соберите переписанное предложение" : "Нажимайте на слова в правильном порядке",
         tokens: shuffle(exercise.tokens.slice()),
         answerTokens: exercise.answer.slice(),
         tokenJoin: " ",
@@ -379,7 +383,9 @@
             ? "Выберите правильное предложение"
             : exercise.type === "particle"
               ? "Выберите частицу"
-              : "Выберите правильный вариант",
+              : exercise.type === "context_choice"
+                ? "Выберите подходящий вариант"
+                : "Выберите правильный вариант",
         options,
         answerIndex,
         answerText: exercise.options[exercise.answer]
@@ -392,7 +398,8 @@
       ref: { exerciseId: exercise.id },
       label: `${grammar.title}: ${exercise.audioText || exercise.prompt}`,
       short: grammar.title,
-      prompt: exercise.prompt
+      prompt: exercise.prompt,
+      kbPath: q.kbPath
     };
     q.title = grammar.title;
     return q;
@@ -407,6 +414,7 @@
       qtype,
       ruleId: rule.id,
       exampleIndex,
+      kbPath: rule.kbPath || `hangul/reading/${rule.id}`,
       ruleTitle: rule.title,
       ruleShort: rule.short,
       ruleText: rule.rule,
@@ -458,7 +466,8 @@
       ref: { ruleId: rule.id, exampleIndex, qtype },
       label: `Чтение: ${ex.ko} → ${ex.read}`,
       short: rule.title,
-      prompt: q.prompt
+      prompt: q.prompt,
+      kbPath: q.kbPath
     };
     q.title = ex.ko;
     return q;
@@ -866,7 +875,7 @@
       const idx = response && typeof response.index === "number" ? response.index : -1;
       userText = idx >= 0 && question.options && question.options[idx] !== undefined ? question.options[idx] : "—";
       correct = idx === question.answerIndex;
-    } else if (question.qtype === "build" || question.qtype === "syllables") {
+    } else if (question.qtype === "build" || question.qtype === "syllables" || question.qtype === "transform") {
       const tokens = response && Array.isArray(response.tokens) ? response.tokens : [];
       const join = question.tokenJoin === "" ? "" : " ";
       userText = tokens.join(join);

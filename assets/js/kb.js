@@ -9,6 +9,7 @@
   const { icon, esc, plural } = UI;
 
   const E = window.KO_KB_EXTRA || {};
+  const TABLES = window.KO_TABLES || { u4Prepositions: [], allPrepositions: [], questionWords: [] };
   const W = DATA.woori || {};
   const EXTRA_PATHS = Object.keys(E);
 
@@ -52,11 +53,15 @@
   const grammarGroupsDef = [
     { label: "Частицы", ids: ["g_eunneun", "g_iga", "g_eul", "g_do", "g_hago", "g_eseo", "g_time_e", "g_apdwi"] },
     { label: "Связка, наличие и указательные", ids: ["g_ieyo", "g_imnida", "g_anida", "g_isseo", "g_ieisseo", "g_egayo", "g_yeogi", "g_dem"] },
-    { label: "Глаголы и времена", ids: ["g_ayo", "g_past", "g_go", "g_an", "g_juseyo"] },
+    { label: "Глаголы и времена", ids: ["g_ayo", "g_formal_present", "g_past", "g_go", "g_an", "g_juseyo"] },
     { label: "Стили речи", ids: ["g_speech"] },
     {
       label: "Сводные таблицы",
       items: [
+        leaf("grammar/compare-styles-tenses", "Стили и времена: матрица", { type: "extra" }),
+        leaf("grammar/homographs", "Одинаковая форма — разные значения", { type: "extra" }),
+        leaf("grammar/particles-e", "에 и 에서: время, место, направление", { type: "extra" }),
+        leaf("grammar/prepositions", "Все предлоги и частицы (дополнение)", { type: "extra" }),
         leaf("grammar/summary-particles", "Все частицы", { type: "extra" }),
         leaf("grammar/summary-endings", "Окончания глаголов", { type: "extra" })
       ]
@@ -314,7 +319,37 @@
     );
   }
 
+  function renderPrepositions(art) {
+    const rows = TABLES.allPrepositions || [];
+    const core = rows.filter((r) => r.status === "core");
+    const later = rows.filter((r) => r.status !== "core");
+    return wrap(
+      art.path,
+      `${headHtml({
+        eyebrow: "Грамматика · дополнение",
+        title: "Все предлоги и частицы",
+        ko: "조사 전체",
+        lead: "Полная таблица-дополнение: ядро курса 1A и распространённые формы «позже». В корейском нет предлогов в русском смысле — это частицы после существительного и слова положения; одна форма может иметь несколько значений, поэтому строки сгруппированы по значениям.",
+        chips: `<span class="kb-chip">${core.length} строк в курсе</span><span class="kb-chip kb-chip--soft">${later.length} строк позже</span>`
+      })}
+      <div class="kb-callout"><b>${icon("info", 15)} Как читать таблицу:</b> «в курсе» — формы, которые уже встречались в уроках 1–5; «позже» — расширение для чтения и будущих уроков. У каждого примера есть перевод. Урок 4 и уже известные предлоги — в <a href="#/kb/course/u4">уроке 4</a>.</div>
+      <section class="kb-section"><h2>${icon("checkCircle", 18)} В курсе 1A</h2>${prepTable(core, { showStatus: false })}</section>
+      <section class="kb-section"><h2>${icon("clock", 18)} Позже / для чтения</h2>${prepTable(later, { showStatus: true })}</section>
+      <div class="kb-callout kb-callout--warm"><b>${icon("info", 15)} Частые ошибки:</b> <span class="ko">에</span> vs <span class="ko">에서</span> (место/направление vs место действия/«из»), <span class="ko">은/는</span> vs <span class="ko">이/가</span> (тема vs подлежащее), <span class="ko">하고</span> vs <span class="ko">-고</span> («и/с» vs «и затем»), <span class="ko">도</span> vs <span class="ko">만</span> («тоже» vs «только»). Сравнения — в <a href="#/kb/grammar/particles-e">에 и 에서</a> и <a href="#/kb/grammar/homographs">Одинаковая форма — разные значения</a>.</div>`,
+      {
+        related: [
+          { label: "Урок 4: предлоги урока", path: "course/u4" },
+          { label: "Все частицы (кратко)", path: "grammar/summary-particles" },
+          { label: "에 и 에서", path: "grammar/particles-e" },
+          { label: "Одинаковая форма — разные значения", path: "grammar/homographs" }
+        ],
+        source: "Woori · справочник: частицы и слова положения"
+      }
+    );
+  }
+
   function renderExtra(art) {
+    if (art.path === "grammar/prepositions") return renderPrepositions(art);
     const e = art.data;
     const chips = art.path === "lexicon/notebook" ? `<span class="kb-chip kb-chip--rose">${icon("star", 12)} словарь-тетрадь</span>` : "";
     return wrap(
@@ -329,6 +364,77 @@
     if (id === "g_greetings") return "phrases/greetings";
     if (id === "g_date") return "numbers/dates";
     return `grammar/${id}`;
+  }
+
+  function prepTable(rows, { showStatus = false } = {}) {
+    if (!rows || !rows.length) return "";
+    let current = "";
+    let body = "";
+    for (const row of rows) {
+      if (row.group && row.group !== current) {
+        current = row.group;
+        body += `<tr class="kb-table__group"><td colspan="${showStatus ? 7 : 6}">${esc(current)}</td></tr>`;
+      }
+      const link = row.kbPath
+        ? `<a href="${pathHref(row.kbPath)}">${esc(title(row.kbPath))}</a>`
+        : `<span class="kb-muted">${row.status === "later" ? "позже" : "—"}</span>`;
+      const status = showStatus
+        ? `<td><span class="kb-chip ${row.status === "core" ? "kb-chip--ok" : "kb-chip--muted"}">${row.status === "core" ? "в курсе" : "позже"}</span></td>`
+        : "";
+      body += `<tr>
+        <td><span class="ko"><b>${esc(row.form)}</b></span></td>
+        <td>${esc(row.ru || "")}</td>
+        <td>${esc(row.usage || "")}</td>
+        <td><span class="ko">${esc(row.example || "")}</span><span class="kb-table__ru">${esc(row.exampleRu || "")}</span></td>
+        <td>${link}</td>
+        ${status}
+      </tr>`;
+    }
+    return `<div class="kb-table-wrap"><table class="kb-table kb-table--preps">
+      <thead><tr><th>Форма</th><th>Перевод / значение</th><th>Когда / контекст</th><th>Пример и перевод</th><th>Статья</th>${showStatus ? "<th>Статус</th>" : ""}</tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>`;
+  }
+
+  function questionWordsTable() {
+    const rows = TABLES.questionWords || [];
+    if (!rows.length) return "";
+    const body = rows
+      .map((row) => {
+        const link = row.kbPath ? `<a href="${pathHref(row.kbPath)}">${esc(title(row.kbPath))}</a>` : "—";
+        return `<tr>
+          <td><span class="ko"><b>${esc(row.word)}</b></span></td>
+          <td>${esc(row.ru || "")}</td>
+          <td>${esc(row.note || "")}</td>
+          <td><span class="ko">${esc(row.example || "")}</span><span class="kb-table__ru">${esc(row.exampleRu || "")}</span></td>
+          <td>${link}</td>
+        </tr>`;
+      })
+      .join("");
+    return `<div class="kb-table-wrap"><table class="kb-table kb-table--qw">
+      <thead><tr><th>Слово</th><th>Перевод</th><th>Когда / нюанс</th><th>Пример и перевод</th><th>Статья</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>`;
+  }
+
+  function positionTable(g) {
+    const rows = TABLES.positionWords || [];
+    if (!rows.length) return "";
+    const body = rows
+      .map((row, i) => {
+        const audio = audioBtn({ kind: "grammar", id: g.id, index: i + 1, text: row.example }, "Прослушать пример");
+        return `<tr>
+          <td><span class="ko"><b>${esc(row.form)}</b></span></td>
+          <td>${esc(row.ru || "")}</td>
+          <td><span class="ko kb-table__formula">${esc(row.formula || "")}</span><span class="kb-table__rule">${esc(row.rule || "")}</span></td>
+          <td><span class="ko">${esc(row.example || "")}</span><span class="kb-table__ru">${esc(row.exampleRu || "")}</span>${audio ? `<span class="kb-table__audio">${audio}</span>` : ""}</td>
+        </tr>`;
+      })
+      .join("");
+    return `<div class="kb-table-wrap"><table class="kb-table kb-table--position">
+      <thead><tr><th>Частица</th><th>Значение</th><th>Формула и правило</th><th>Пример → перевод</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>`;
   }
 
   function relatedGrammar(g) {
@@ -360,18 +466,35 @@
       )
       .join("");
     const formation = (g.formation || []).map((x) => `<li>${esc(x)}</li>`).join("");
+    const isPosition = g.id === "g_apdwi";
+    const positionSection = isPosition
+      ? `<section class="kb-section kb-section--position"><h2>${icon("list", 18)} Правила и примеры</h2><p class="kb-muted">Одна таблица: частица (слово положения), значение, формула, правило употребления и пример с переводом. Аудио — у каждого примера.</p>${positionTable(g)}<div class="kb-callout"><b>${icon("info", 15)} Как читать таблицу:</b> «частица» здесь — слово положения; перед <span class="ko">있어요/없어요</span> оно всегда стоит с <span class="ko">에</span>. Формула показывает модель, пример — готовое предложение с переводом. Уже известные предлоги — в <a href="#/kb/course/u4">уроке 4</a>; полная таблица — в <a href="#/kb/grammar/prepositions">дополнении «Все предлоги и частицы»</a>.</div></section>`
+      : "";
+    const meaningSection = `<section class="kb-section"><h2>${icon("lightbulb", 18)} Смысл</h2><p>${esc(g.meaning || "")}</p></section>`;
     return wrap(
       art.path,
       `${headHtml({ eyebrow: `${isGreeting ? "Фразы · этикет" : "Грамматика"} · ${lessonLabel(g.lesson)}`, title: g.title, ko: g.koTitle, lead: g.short, chips, actions })}
        ${g.pattern ? `<div class="kb-pattern"><span class="kb-pattern__label">${icon("code", 14)} Модель</span><span class="ko">${esc(g.pattern)}</span></div>` : ""}
-       <section class="kb-section"><h2>${icon("lightbulb", 18)} Смысл</h2><p>${esc(g.meaning || "")}</p></section>
-       ${formation ? `<section class="kb-section"><h2>${icon("list", 18)} Форма и употребление</h2><ul class="kb-list">${formation}</ul></section>` : ""}
-       <section class="kb-section"><h2>${icon("volume", 18)} Примеры</h2><div class="kb-examples">${examples}</div></section>
+       ${isPosition ? positionSection : meaningSection}
+       ${!isPosition && formation ? `<section class="kb-section"><h2>${icon("list", 18)} Форма и употребление</h2><ul class="kb-list">${formation}</ul></section>` : ""}
+       ${!isPosition ? `<section class="kb-section"><h2>${icon("volume", 18)} Примеры</h2><div class="kb-examples">${examples}</div></section>` : ""}
+       ${isPosition ? meaningSection : ""}
        ${g.nuance ? `<div class="kb-callout kb-callout--warm"><b>${icon("info", 15)} Нюанс:</b> ${esc(g.nuance)}</div>` : ""}
        ${isGreeting ? `<div class="kb-callout"><b>Ещё фразы:</b> <a href="#/kb/phrases/intro">Знакомство</a> · <a href="#/kb/phrases/thanks">Благодарность и извинения</a> · <a href="#/kb/phrases/bts">BTS-фразы</a>.</div>` : ""}
        <div class="kb-train-note">${icon("practice", 15)} Хотите закрепить? <a href="#/kb/course/${esc(g.lesson)}">${esc(lessonLabel(g.lesson))}</a> · <a href="#/trainer">Тренажёр</a> · <a href="#/listening">Аудирование</a></div>`,
       {
-        related: [...relatedGrammar(g), { label: "Курс: " + lessonLabel(g.lesson), path: `course/${g.lesson}` }],
+        related: [
+          ...relatedGrammar(g),
+          ...(g.family === "copula" || g.family === "verb_present" || g.family === "verb_past" || g.family === "negation_verb" || g.family === "negation_copula" || g.family === "style_overview"
+            ? [{ label: "Стили и времена: матрица", path: "grammar/compare-styles-tenses" }]
+            : []),
+          ...(g.homographGroup === "e" || g.homographGroup === "eseo"
+            ? [{ label: "에 и 에서: время, место, направление", path: "grammar/particles-e" }]
+            : g.homographGroup
+              ? [{ label: "Одинаковая форма — разные значения", path: "grammar/homographs" }]
+              : []),
+          { label: "Курс: " + lessonLabel(g.lesson), path: `course/${g.lesson}` }
+        ],
         source: g.source || (lesson ? `서울대 한국어 1A · ${lesson.pages}` : "서울대 한국어 1A")
       }
     );
@@ -444,13 +567,14 @@
        ${gLinks ? `<section class="kb-section"><h2>${icon("layers", 18)} Грамматика</h2><div class="kb-pills">${gLinks}</div></section>` : `<section class="kb-section"><h2>${icon("layers", 18)} Грамматика</h2><p class="kb-muted">${isIntro ? "В вводном блоке грамматики нет — она начинается с урока 1." : "Грамматика урока 6 начинается после стр. 146 и в программу не входит."}</p></section>`}
        ${rLinks ? `<section class="kb-section"><h2>${icon("ear", 18)} Чтение и произношение</h2><div class="kb-pills">${rLinks}</div></section>` : ""}
        ${tLinks ? `<section class="kb-section"><h2>${icon("book", 18)} Слова урока</h2><div class="kb-pills">${tLinks}</div><p class="kb-muted">Все слова — в статье темы; в тренажёре они появятся, когда урок отмечен пройденным.</p></section>` : ""}
+       ${l.id === "u4" ? `<section class="kb-section kb-preps-u4"><h2>${icon("layers", 18)} Предлоги и частицы урока 4</h2><p class="kb-muted">Уже известные к уроку 4: место и направление, слова положения и базовые частицы. Строки — по значениям; у каждой формы — перевод, пример с переводом и ссылка на правило.</p>${prepTable(TABLES.u4Prepositions || [])}<div class="kb-callout"><b>${icon("info", 15)} Это не все предлоги:</b> полная таблица (ядро курса + формы «позже») — в дополнении <a href="#/kb/grammar/prepositions">«Все предлоги и частицы»</a>. Время <span class="ko">에</span> — в уроке 5, <a href="#/kb/grammar/g_time_e">отдельное правило</a>; «из» у <span class="ko">에서</span> — позже.</div></section>` : ""}
        <div class="kb-lesson-note kb-lesson-note--${esc(l.notesStatus || "confirmed")}">${icon(l.notesStatus === "confirmed" ? "checkCircle" : "info", 16)}<div><b>${esc(notesLabel)}:</b> ${esc(l.notes || "")}</div></div>
        <div class="kb-train-note">${icon("practice", 15)} ${covered ? `<a href="#/trainer">Тренажёр</a> · <a href="#/listening">Аудирование</a> · ` : ""}<a href="#/kb/course">Все уроки</a></div>`,
       {
         related: [
           { label: "Курс по урокам", path: "course" },
           ...(isIntro ? [{ label: "Алфавит и слоги", path: "hangul/alphabet" }] : []),
-          ...(l.id === "u4" ? [{ label: "Доп. предложения (828E582E)", path: "course/u4-notes" }] : []),
+          ...(l.id === "u4" ? [{ label: "Доп. предложения (828E582E)", path: "course/u4-notes" }, { label: "Все предлоги и частицы (дополнение)", path: "grammar/prepositions" }] : []),
           ...(l.id === "u5" ? [{ label: "Заметки: прошедшее время", path: "course/u5-notes" }] : [])
         ],
         source: l.source || `서울대 한국어 1A · ${l.pages || ""}`
@@ -525,6 +649,7 @@
         chips: `<span class="kb-chip">${icon("book", 12)} ${words.length} ${plural(words.length, ["слово", "слова", "слов"])}</span><span class="kb-chip kb-chip--soft">${eligible.length} в пройденных уроках</span>`,
         actions
       })}
+      ${topic.id === "function" ? `<section class="kb-section kb-question-words"><h2>${icon("info", 18)} Вопросительные слова</h2><p class="kb-muted">Все вопросительные слова собраны здесь: перевод, нюанс, пример с переводом и ссылка на правило. Карточки слов — ниже.</p>${questionWordsTable()}</section>` : ""}
       <div class="kb-word-list">${sorted.map(wordCard).join("")}</div>
       <div class="kb-callout">${icon("info", 15)} ${topic.id === "holidays"
         ? `Праздники и памятные даты из дополнительных заметок — в программу 7 блоков не входят, но доступны в тренажёре. Подробности: <a href="#/kb/about/extra-notes">Доп. заметки</a>.`

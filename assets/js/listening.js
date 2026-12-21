@@ -10,6 +10,36 @@
 
   const L = (DATA && DATA.listening) || { sections: [] };
   const SECTIONS = Array.isArray(L.sections) ? L.sections : [];
+  // Куда ведёт «Статья в справочнике» из аудирования.
+  // KO.KB подключается позже (kb.js загружается после listening.js), поэтому берём его в момент вызова.
+  const LEVEL_KB_PATH = {
+    "phrases-1": "phrases/intro",
+    "phrases-2": "grammar/g_ayo",
+    "phrases-3": "grammar/g_past",
+    "phrases-4": "grammar/g_past",
+    "numbers-1": "numbers/native",
+    "numbers-2": "numbers/sino",
+    "numbers-3": "numbers/tens",
+    "numbers-4": "numbers/big",
+    "numbers-5": "numbers/time",
+    "numbers-6": "numbers/native",
+    "dialogues-1": "phrases/intro",
+    "dialogues-2": "grammar/g_egayo",
+    "dialogues-3": "grammar/g_past",
+    "dialogues-4": "phrases/cafe"
+  };
+
+  function levelKbPath(level) {
+    return (level && (level.kbPath || LEVEL_KB_PATH[level.id])) || "";
+  }
+
+  function kbLinkHtml(path) {
+    if (!path) return "";
+    const kb = window.KO && window.KO.KB;
+    const title = kb && typeof kb.title === "function" ? kb.title(path) : "";
+    const text = title ? `Статья «${title}» в справочнике` : "Статья в справочнике";
+    return `<a class="fb-kb__link" href="#/kb/${esc(path)}" target="_blank" rel="noopener">${icon("book", 14)} ${esc(text)} ${icon("arrowRight", 12)}</a>`;
+  }
 
   const SECTION_HEADING = {
     words: "Слова на слух",
@@ -272,6 +302,7 @@
           kind: "words",
           word: w,
           mode: level.mode,
+          kbPath: w.kbPath || `lexicon/${w.topic}`,
           prompt: level.prompt,
           instruction: level.instruction,
           audio: { kind: "word", id: w.id, text: w.ko },
@@ -288,6 +319,7 @@
         return {
           kind: "phrases",
           item,
+          kbPath: levelKbPath(level),
           prompt: level.prompt,
           instruction: level.instruction,
           audio: { kind: "listening", section: "phrases", id: item.id, text: item.ko },
@@ -301,6 +333,7 @@
     return shuffle(items.slice()).map((item) => ({
       kind: "numbers",
       item,
+      kbPath: levelKbPath(level),
       prompt: item.prompt || level.prompt,
       instruction: level.instruction,
       audio: { kind: "listening", section: "numbers", id: item.id, text: item.heard },
@@ -539,6 +572,7 @@
       </div>
       ${!correct ? `<div class="fb-correct">Правильный ответ: <b class="${/[가-힣]/.test(q.answer) ? "ko" : ""}">${esc(q.answer)}</b></div>` : ""}
       ${feedbackRevealHtml(q)}
+      ${q.kbPath ? `<div class="fb-kb">${kbLinkHtml(q.kbPath)}</div>` : ""}
     </div>`;
   }
 
@@ -681,6 +715,7 @@
         <div><b>Верно ${correctCount} из ${d.questions.length}</b><span>${correctCount === d.questions.length ? "Диалог понят полностью." : "Текст и разбор — ниже; можно переслушать реплики."}</span></div>
       </div>
       ${transcriptHtml(d)}` : ""}
+      ${checked && s.kbPath ? `<div class="fb-kb">${kbLinkHtml(s.kbPath)}</div>` : ""}
       <div class="quiz-actions">
         <button type="button" class="btn btn--primary btn--lg" id="listen-primary" data-action="listen-primary" ${!checked && !allAnswered ? "disabled" : ""}>${checked ? icon("arrowRight", 17) : icon("check", 17)} ${checked ? (last ? "К итогу" : "Следующий диалог") : "Проверить"}</button>
         <span class="quiz-hint">${checked ? `Enter — ${last ? "к итогу" : "далее"}` : allAnswered ? "Можно проверять" : "Ответьте на все вопросы"}</span>
@@ -787,6 +822,7 @@
             </div>`
           : `<div class="summary-perfect">${icon("star", 20)}<div><b>Без ошибок!</b><span>${s.kind === "dialogues" ? "Все вопросы к диалогам — верно." : "Все вопросы этого уровня — верно."}</span></div></div>`}
         ${dialoguesReview}
+        ${s.kbPath ? `<div class="fb-kb">${kbLinkHtml(s.kbPath)}</div>` : ""}
         <div class="summary-actions">
           <button type="button" class="btn btn--primary" data-action="listen-retry">${icon("refresh", 16)} Пройти ещё раз</button>
           <button type="button" class="btn btn--ghost" data-action="listen-to-level">${icon("list", 16)} К уровню</button>
@@ -848,6 +884,7 @@
         section,
         level,
         kind: "dialogues",
+        kbPath: levelKbPath(level),
         dialogues,
         dIndex: 0,
         answers: dialogues.map((d) => new Array((d.questions || []).length).fill(null)),
@@ -861,6 +898,7 @@
         section,
         level,
         kind: level.kind,
+        kbPath: levelKbPath(level),
         questions: buildChoiceQuestions(level),
         index: 0,
         selected: null,

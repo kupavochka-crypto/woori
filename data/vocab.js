@@ -93,9 +93,9 @@ window.KO_VOCAB = [
     example: { ko: "친구는 학생이에요.", ru: "Друг — студент." } },
   { id: "w_nara", ko: "나라", ru: "страна", accept: ["страна", "государство"], pos: "существительное", topic: "people", lesson: "u1", mustKnow: true,
     example: { ko: "어느 나라 사람이에요?", ru: "Из какой вы страны?" } },
-  { id: "w_eoneu", ko: "어느", ru: "какой, который", accept: ["какой", "который", "какая", "какое"], pos: "местоимение", topic: "people", lesson: "u1", mustKnow: true,
+  { id: "w_eoneu", ko: "어느", ru: "какой, который", accept: ["какой", "который", "какая", "какое"], pos: "местоимение", topic: "function", lesson: "u1", mustKnow: true,
     example: { ko: "어느 나라 사람이에요?", ru: "Гражданином какой страны вы являетесь?" }, note: "Ставится перед существительным: 어느 나라, 어느 학교." },
-  { id: "w_nugu", ko: "누구", ru: "кто", pos: "местоимение", topic: "people", lesson: "u1", mustKnow: true,
+  { id: "w_nugu", ko: "누구", ru: "кто", pos: "местоимение", topic: "function", lesson: "u1", mustKnow: true,
     example: { ko: "이분은 누구예요?", ru: "Кто этот человек?" }, note: "С частицей подлежащего: 누가 (누구 + 가)." },
   { id: "w_ne", ko: "네", ru: "да", pos: "частица", topic: "people", lesson: "u1", mustKnow: true,
     example: { ko: "네, 저는 학생이에요.", ru: "Да, я студент(ка)." } },
@@ -147,7 +147,7 @@ window.KO_VOCAB = [
     example: { ko: "거울이 있어요.", ru: "Есть зеркало." } },
   { id: "w_otjang", ko: "옷장", ru: "шкаф", accept: ["шкаф", "гардероб", "платяной шкаф"], pos: "существительное", topic: "objects", lesson: "u2", mustKnow: true,
     example: { ko: "옷장이 있어요.", ru: "Есть шкаф." } },
-  { id: "w_mwo", ko: "뭐", ru: "что", accept: ["что"], pos: "местоимение", topic: "objects", lesson: "u2", mustKnow: true,
+  { id: "w_mwo", ko: "뭐", ru: "что", accept: ["что"], pos: "местоимение", topic: "function", lesson: "u2", mustKnow: true,
     example: { ko: "이게 뭐예요?", ru: "Что это?" }, note: "Разговорная форма 무엇; часто используется в вопросах." },
 
   // ── Урок 2 · Еда и напитки (тема «Еда и деньги») ─────────────────────────
@@ -271,7 +271,7 @@ window.KO_VOCAB = [
     example: { ko: "병원 오른쪽에 약국이 있어요.", ru: "Справа от больницы — аптека." } },
   { id: "w_sai", ko: "사이", ru: "между", accept: ["между", "середина", "промежуток"], pos: "существительное", topic: "places", lesson: "u4", mustKnow: true,
     example: { ko: "은행과 병원 사이에 약국이 있어요.", ru: "Между банком и больницей есть аптека." } },
-  { id: "w_eodi", ko: "어디", ru: "где, куда", accept: ["где", "куда"], pos: "наречие", topic: "places", lesson: "u4", mustKnow: true,
+  { id: "w_eodi", ko: "어디", ru: "где, куда", accept: ["где", "куда"], pos: "наречие", topic: "function", lesson: "u4", mustKnow: true,
     example: { ko: "화장실이 어디에 있어요?", ru: "Где туалет?" }, note: "어디에 — где; 어디에 가요? — куда идёте?" },
 
   // ── Урок 5 · Числа, дни, время ──────────────────────────────────────────
@@ -317,7 +317,7 @@ window.KO_VOCAB = [
     example: { ko: "오늘은 금요일이에요.", ru: "Сегодня пятница." } },
   { id: "w_naeil", ko: "내일", ru: "завтра", pos: "наречие", topic: "time", lesson: "u5", mustKnow: true,
     example: { ko: "내일 시간이 있어요?", ru: "Завтра есть время?" } },
-  { id: "w_eonje", ko: "언제", ru: "когда", pos: "наречие", topic: "time", lesson: "u5", mustKnow: true,
+  { id: "w_eonje", ko: "언제", ru: "когда", pos: "наречие", topic: "function", lesson: "u5", mustKnow: true,
     example: { ko: "생일이 언제예요?", ru: "Когда день рождения?" } },
   { id: "w_saengil", ko: "생일", ru: "день рождения", accept: ["день рождения", "др"], pos: "существительное", topic: "time", lesson: "u5", mustKnow: true,
     example: { ko: "생일이 며칠이에요?", ru: "Какого числа день рождения?" } },
@@ -425,6 +425,28 @@ window.KO_VOCAB = [
     example: { ko: "주말에 드라마를 봤어요.", ru: "На выходных смотрел дораму." }, note: "Из конспекта 34B860BE (урок 5)." },
   { id: "w_together", ko: "함께", ru: "вместе", pos: "наречие", topic: "function", lesson: "u5", mustKnow: true, fromNotes: true,
     example: { ko: "친구와 함께 공원에 갔어요.", ru: "Вместе с другом ходил в парк." }, note: "Из конспекта 34B860BE (урок 5)." },
+
+  // ── Вопросительные слова (тема «Служебные слова и вопросы») ──────────────
+  { id: "w_mueot", ko: "무엇", ru: "что", accept: ["что"], pos: "вопросительное слово", topic: "function", lesson: "u1", mustKnow: true,
+    example: { ko: "무엇을 공부해요?", ru: "Что вы изучаете?" }, note: "Книжное/письменное; в разговорной речи чаще 뭐." },
+  { id: "w_nuga", ko: "누가", ru: "кто (подлежащее)", accept: ["кто"], pos: "вопросительное слово", topic: "function", lesson: "u1", mustKnow: true,
+    example: { ko: "누가 선생님이에요?", ru: "Кто преподаватель?" }, note: "누구 + 가; форма подлежащего." },
+  { id: "w_eotteoke", ko: "어떻게", ru: "как", accept: ["как"], pos: "наречие", topic: "function", lesson: "u1", mustKnow: true,
+    example: { ko: "어떻게 가요?", ru: "Как добраться?" }, note: "Образ действия: «как?»." },
+  { id: "w_eolma", ko: "얼마", ru: "сколько (цена, количество)", accept: ["сколько", "сколько стоит"], pos: "вопросительное слово", topic: "function", lesson: "u6", mustKnow: true,
+    example: { ko: "이거 얼마예요?", ru: "Сколько это стоит?" }, note: "Часто в вопросе 얼마예요?; урок 6." },
+  { id: "w_eolmana", ko: "얼마나", ru: "насколько; сколько (степень, длительность)", accept: ["насколько", "сколько"], pos: "наречие", topic: "function", lesson: "u5", mustKnow: true,
+    example: { ko: "얼마나 자요?", ru: "Сколько спите?" }, note: "О степени или длительности." },
+  { id: "w_myeot", ko: "몇", ru: "сколько (с числительным)", accept: ["сколько", "который"], pos: "вопросительное слово", topic: "function", lesson: "u5", mustKnow: true,
+    example: { ko: "몇 시예요?", ru: "Который час?" }, note: "Перед счётным словом: 몇 시, 몇 개, 몇 명." },
+  { id: "w_museun", ko: "무슨", ru: "какой; что за", accept: ["какой", "какая", "какое", "какие", "что за"], pos: "вопросительное слово", topic: "function", lesson: "u1", mustKnow: true,
+    example: { ko: "무슨 요일이에요?", ru: "Какой день недели?" }, note: "Перед существительным: 무슨 요일, 무슨 음식." },
+  { id: "w_eotteon", ko: "어떤", ru: "какой; какого рода", accept: ["какой", "какая", "какое", "какие"], pos: "вопросительное слово", topic: "function", lesson: "u1", mustKnow: true,
+    example: { ko: "어떤 사람을 좋아해요?", ru: "Какие люди нравятся?" }, note: "О качестве или характеристике." },
+  { id: "w_nuguui", ko: "누구의", ru: "чей", accept: ["чей", "чья", "чье", "чьи"], pos: "вопросительное слово", topic: "function", lesson: "u1", mustKnow: true,
+    example: { ko: "누구의 책이에요?", ru: "Чья книга?" }, note: "В книжной речи также 뉘." },
+  { id: "w_myeochil", ko: "며칠", ru: "какое число; сколько дней", accept: ["какое число", "сколько дней"], pos: "вопросительное слово", topic: "function", lesson: "u5", mustKnow: true,
+    example: { ko: "오늘이 며칠이에요?", ru: "Какое сегодня число?" }, note: "Дата или длительность в днях." },
 
   // ── Из заметок за стр. 146: 52F95EC5, 6B066BF0 ───────────────────────────
   { id: "w_teachers_day", ko: "스승의 날", ru: "День учителя", pos: "существительное", topic: "holidays", lesson: "extra", mustKnow: true, fromExtra: true,

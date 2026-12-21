@@ -166,6 +166,7 @@
           (m) => `<div class="mistake-row">
             <span class="mistake-row__dot"></span>
             <div class="mistake-row__main"><b>${esc(m.short || "Ошибка")}</b><span>${esc(m.label || "")}</span></div>
+            ${m.kbPath ? kbLinkHtml(m.kbPath, "Статья") : ""}
             <span class="mistake-row__count">×${m.wrong || 1}</span>
           </div>`
         )
@@ -579,6 +580,7 @@
                       (m, i) => `<div class="mistake-row">
                         <span class="mistake-row__num">${String(i + 1).padStart(2, "0")}</span>
                         <div class="mistake-row__main"><b>${esc(m.short || "Ошибка")}</b><span>${esc(m.label || "")}</span></div>
+                        ${m.kbPath ? kbLinkHtml(m.kbPath, "Статья") : ""}
                         <span class="mistake-row__count">×${m.wrong || 1}</span>
                       </div>`
                     )
@@ -648,10 +650,10 @@
 
   function canCheck(q, ui) {
     if (!q || !ui) return false;
-    if (["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"].includes(q.qtype)) {
+    if (["choice", "particle", "error", "context_choice", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"].includes(q.qtype)) {
       return ui.selected !== null;
     }
-    if (q.qtype === "build" || q.qtype === "syllables") {
+    if (q.qtype === "build" || q.qtype === "syllables" || q.qtype === "transform") {
       return ui.built.length === q.answerTokens.length;
     }
     if (q.qtype === "type_ru" || q.qtype === "type_ko") {
@@ -661,13 +663,20 @@
   }
 
   function buildResponse(q, ui) {
-    if (["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"].includes(q.qtype)) {
+    if (["choice", "particle", "error", "context_choice", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"].includes(q.qtype)) {
       return { type: "index", index: ui.selected };
     }
-    if (q.qtype === "build" || q.qtype === "syllables") {
+    if (q.qtype === "build" || q.qtype === "syllables" || q.qtype === "transform") {
       return { type: "tokens", tokens: ui.built.map((b) => b.value) };
     }
     return { type: "text", text: ui.text };
+  }
+
+  function kbLinkHtml(path, label = "") {
+    if (!path) return "";
+    const title = KB && typeof KB.title === "function" ? KB.title(path) : "";
+    const text = label || (title ? `Статья «${title}» в справочнике` : "Статья в справочнике");
+    return `<a class="fb-kb__link" href="#/kb/${esc(path)}" target="_blank" rel="noopener">${icon("book", 14)} ${esc(text)} ${icon("arrowRight", 12)}</a>`;
   }
 
   function sessionChips(q) {
@@ -681,6 +690,7 @@
     }
     if (q.isMistake) chips.push(`<span class="chip chip--rose">${icon("repeat", 12)} из ошибок</span>`);
     else if (q.bonus) chips.push(`<span class="chip chip--bonus">${icon("refresh", 12)} закрепление</span>`);
+    if (q.kbPath) chips.push(`<a class="chip chip--kb" href="#/kb/${esc(q.kbPath)}" target="_blank" rel="noopener">${icon("book", 12)} Справка</a>`);
     return chips.join("");
   }
 
@@ -810,7 +820,7 @@
         parts.push(builderHtml(q, ui));
       }
     } else if (q.kind === "grammar") {
-      if (q.qtype === "build") {
+      if (q.qtype === "build" || q.qtype === "transform") {
         parts.push(builderHtml(q, ui));
       } else {
         parts.push(optionsHtml(q, ui));
@@ -862,10 +872,20 @@
       </div>`;
     } else if (q.kind === "grammar") {
       explain = q.explanation || "";
+      const ex = q.example || {};
+      const exampleHtml = ex.ko
+        ? `<div class="fb-example">
+            <div class="fb-example__text"><span class="ko">${esc(ex.ko)}</span><span class="ru">${esc(ex.ru || "")}</span></div>
+            ${q.audio ? UI.audioButton(q.audio, { label: "Прослушать предложение", small: true }) : ""}
+          </div>`
+        : "";
       extra = `<div class="fb-grammar">
-        <div class="fb-rule"><b>${esc(q.grammarTitle)}</b>${q.audio ? UI.audioButton(q.audio, { label: "Прослушать предложение", small: true }) : ""}</div>
+        ${exampleHtml}
+        <div class="fb-rule"><b>${esc(q.grammarTitle)}</b></div>
       </div>`;
     }
+
+    const kbHtml = q.kbPath ? `<div class="fb-kb">${kbLinkHtml(q.kbPath)}</div>` : "";
 
     return `<div class="feedback ${correct ? "is-correct" : "is-wrong"}">
       <div class="feedback__head">
@@ -876,12 +896,13 @@
       ${!correct ? `<div class="fb-correct">Правильный ответ: <b class="${/[가-힣]/.test(q.answerText) ? "ko" : ""}">${esc(q.answerText)}</b></div>` : ""}
       ${explain ? `<p class="feedback__explain">${esc(explain)}</p>` : ""}
       ${extra}
+      ${kbHtml}
     </div>`;
   }
 
   function quizHint(q, ui) {
     if (ui.checked) return "";
-    if (["choice", "particle", "error", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"].includes(q.qtype)) {
+    if (["choice", "particle", "error", "context_choice", "read_choice", "listen_choice", "choice_ko_ru", "choice_ru_ko", "listen", "listen_ko", "example_ru", "example_ko"].includes(q.qtype)) {
       return "Можно выбрать клавишами 1–4";
     }
     if (q.qtype === "type_ru" || q.qtype === "type_ko") return "Enter — проверить";
@@ -975,6 +996,7 @@
                         <span>Ваш ответ: ${esc(a.result.userText)} → верно: <b class="${/[가-힣]/.test(a.result.correctText) ? "ko" : ""}">${esc(a.result.correctText)}</b></span>
                       </div>
                       ${a.question.audio ? UI.audioButton(a.question.audio, { label: "Прослушать", small: true }) : ""}
+                      ${a.question.kbPath ? kbLinkHtml(a.question.kbPath, "Статья") : ""}
                     </div>`)
                     .join("")}
                 </div>

@@ -1,5 +1,5 @@
 /*
- * aurora.js — Aurora Glass v0.7: слой оформления поверх Woori-приложения.
+ * aurora.js — Aurora Glass v0.8.1: слой оформления поверх Woori-приложения.
  *
  * Задача: перевести существующий интерфейс (v0.5) на новый визуальный язык,
  * не меняя логику, данные и шаблоны app.js / woori.js / kb.js, которые
@@ -134,7 +134,7 @@
     inner.classList.add("aurora-head-inner");
 
     document.querySelectorAll(".w-version").forEach(function (el) {
-      if (/v0\.[0-6]/i.test(el.textContent || "")) el.textContent = "v0.7 · Aurora";
+      if (/v0\.[0-8]/i.test(el.textContent || "")) el.textContent = "v0.8.1 · Aurora";
     });
 
     // Подписи дока — как в новой навигации (5 вкладок, без «Наград»)
