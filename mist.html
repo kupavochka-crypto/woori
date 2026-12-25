@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F2EEFF">
+  <meta name="description" content="Woori · 우리 — корейский с любимой группой: учебник «서울대 한국어 1A», справочник, тренажёр, аудирование и BTS-награды.">
+  <title>Woori · 우리 — Корейский с любимой группой</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Woori">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <script>
+    (function () {
+      try {
+        document.documentElement.classList.add("aurora-app");
+        var pref = localStorage.getItem("mist_theme") || "system";
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.colorTheme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/styles.css?v=0.8.1">
+  <link rel="stylesheet" href="assets/css/woori.css?v=0.8.1-2">
+  <link rel="stylesheet" href="assets/css/aurora-app.css?v=0.8.1-2">
+<link rel="stylesheet" href="woori-mist/dev/mist.css?v=hago-4">
+<link rel="stylesheet" href="woori-mist/dev/practice.css?v=mist-6">
+<link rel="stylesheet" href="woori-mist/dev/knowledge.css?v=study-3">
+<link rel="stylesheet" href="woori-mist/dev/seoul.css?v=seoul-1">
+</head>
+<body>
+  <div id="app">
+    <div class="boot">
+      <img class="boot__logo" src="assets/woori/icons/aurora-192.png" width="64" height="64" alt="">
+      <p>Woori · 우리 — загружаем…</p>
+    </div>
+  </div>
+  <noscript>
+    <div style="padding: 40px; font-family: sans-serif; text-align: center;">
+      Для работы приложения нужен включённый JavaScript.
+    </div>
+  </noscript>
+
+  <!-- Данные: «서울대 한국어 1A» (стр. 24–146) + конспекты + BTS-слой Woori -->
+  <script src="data/woori.js?v=0.8.1"></script>
+  <script src="data/course.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/grammar.js?v=hago-4"></script>
+  <script src="data/reading.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/syllabus.js"></script>
+  <script src="data/vocab.js?v=0.8.1"></script>
+  <script src="data/exercises.js?v=0.8.1"></script>
+  <script src="data/listening.js?v=0.8.1"></script>
+  <script src="data/kb-extra.js?v=0.8.1"></script>
+  <script src="data/dictionary.js?v=0.8.1"></script>
+  <script src="data/grammar-meta.js?v=0.8.1"></script>
+  <script src="data/word-examples.js?v=0.8.1"></script>
+  <script src="data/example-ru.js?v=0.8.1"></script>
+  <script src="data/tables.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/bank.js"></script>
+  <script src="data/content.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/language-review.js?v=study-3"></script>
+
+  <!-- Приложение -->
+  <script src="assets/js/ui.js?v=seoul-1"></script>
+  <script src="woori-mist/dev/seoul.js?v=seoul-1"></script>
+  <script src="woori-mist/dev/store.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/trainer.js?v=mist-7"></script>
+  <script src="assets/js/reference.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/listen-options.js"></script>
+  <script src="assets/js/listening.js?v=seoul-1"></script>
+  <script src="woori-mist/dev/woori.js?v=study-3"></script>
+  <script src="woori-mist/dev/kb.js?v=study-4"></script>
+  <script src="woori-mist/dev/rotation.js"></script>
+  <script src="woori-mist/dev/learn.js?v=hago-4"></script>
+  <script src="woori-mist/dev/app.js?v=study-4"></script>
+</body></html>

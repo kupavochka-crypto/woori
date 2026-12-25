@@ -6,9 +6,6 @@
   <meta name="theme-color" content="#F2EEFF">
   <meta name="description" content="Woori · 우리 — корейский с любимой группой: учебник «서울대 한국어 1A», справочник, тренажёр, аудирование и BTS-награды.">
   <title>Woori · 우리 — Корейский с любимой группой</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="assets/woori/icons/aurora-favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="assets/woori/icons/aurora-apple-touch.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Woori">
@@ -18,7 +15,7 @@
     (function () {
       try {
         document.documentElement.classList.add("aurora-app");
-        var pref = localStorage.getItem("woori_theme") || "system";
+        var pref = localStorage.getItem("mist_theme") || "system";
         var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.colorTheme = dark ? "dark" : "light";
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
@@ -29,8 +26,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="assets/css/styles.css?v=0.8.1">
-  <link rel="stylesheet" href="assets/css/woori.css?v=0.8.1">
-  <link rel="stylesheet" href="assets/css/aurora-app.css?v=0.8.1">
+  <link rel="stylesheet" href="assets/css/woori.css?v=0.8.1-2">
+  <link rel="stylesheet" href="assets/css/aurora-app.css?v=0.8.1-2">
+<link rel="stylesheet" href="woori-mist/dev/mist.css?v=hago-4">
+<link rel="stylesheet" href="woori-mist/dev/practice.css?v=mist-6">
+<link rel="stylesheet" href="woori-mist/dev/knowledge.css?v=study-3">
+<link rel="stylesheet" href="woori-mist/dev/seoul.css?v=seoul-1">
 </head>
 <body>
   <div id="app">
@@ -48,8 +49,9 @@
   <!-- Данные: «서울대 한국어 1A» (стр. 24–146) + конспекты + BTS-слой Woori -->
   <script src="data/woori.js?v=0.8.1"></script>
   <script src="data/course.js?v=0.8.1"></script>
-  <script src="data/grammar.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/grammar.js?v=hago-4"></script>
   <script src="data/reading.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/syllabus.js"></script>
   <script src="data/vocab.js?v=0.8.1"></script>
   <script src="data/exercises.js?v=0.8.1"></script>
   <script src="data/listening.js?v=0.8.1"></script>
@@ -59,24 +61,21 @@
   <script src="data/word-examples.js?v=0.8.1"></script>
   <script src="data/example-ru.js?v=0.8.1"></script>
   <script src="data/tables.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/bank.js"></script>
   <script src="data/content.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/language-review.js?v=study-3"></script>
 
   <!-- Приложение -->
-  <script src="assets/js/ui.js?v=0.8.1"></script>
-  <script src="assets/js/store.js?v=0.8.1"></script>
-  <script src="assets/js/trainer.js?v=0.8.1"></script>
+  <script src="assets/js/ui.js?v=seoul-1"></script>
+  <script src="woori-mist/dev/seoul.js?v=seoul-1"></script>
+  <script src="woori-mist/dev/store.js?v=0.8.1"></script>
+  <script src="woori-mist/dev/trainer.js?v=mist-7"></script>
   <script src="assets/js/reference.js?v=0.8.1"></script>
-  <script src="assets/js/listening.js?v=0.8.1"></script>
-  <script src="assets/js/woori.js?v=0.8.1"></script>
-  <script src="assets/js/kb.js?v=0.8.1"></script>
-  <script src="assets/js/app.js?v=0.8.1"></script>
-  <script src="assets/js/aurora.js?v=0.8.1"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js").catch(function () {});
-      });
-    }
-  </script>
-</body>
-</html>
+  <script src="woori-mist/dev/listen-options.js"></script>
+  <script src="assets/js/listening.js?v=seoul-1"></script>
+  <script src="woori-mist/dev/woori.js?v=study-3"></script>
+  <script src="woori-mist/dev/kb.js?v=study-4"></script>
+  <script src="woori-mist/dev/rotation.js"></script>
+  <script src="woori-mist/dev/learn.js?v=hago-4"></script>
+  <script src="woori-mist/dev/app.js?v=study-4"></script>
+</body></html>

@@ -296,6 +296,7 @@
       const words = (level.wordIds || []).map((id) => Store.maps.wordMap?.[id] || DATA.vocab.find((w) => w.id === id)).filter(Boolean);
       const key = level.mode === "ko" ? "ko" : "ru";
       const pool = words.map((w) => w[key]);
+      const choose = KO.listenOptions?.(words,key);
       return shuffle(words.slice()).map((w) => {
         const correct = w[key];
         return {
@@ -306,7 +307,7 @@
           prompt: level.prompt,
           instruction: level.instruction,
           audio: { kind: "word", id: w.id, text: w.ko },
-          choices: shuffle([correct, ...uniqueDistractors(pool, correct)]),
+          choices: choose ? choose(w) : shuffle([correct, ...uniqueDistractors(pool, correct)]),
           answer: correct
         };
       });
@@ -783,6 +784,14 @@
           <div class="listen-review__body">${s.dialogues.map((d) => transcriptHtml(d)).join("")}</div>
         </details>`
       : "";
+    if(KO.Seoul){
+      const {action,result}=KO.Seoul;
+      return result({title,subtitle:top.sub,label:s.section.title+' · '+(s.level.short||s.level.title),
+        score:r,items:wrong,listening:true,
+        extra:`<p>Лучший результат · ${esc(bestText)}</p>`+dialoguesReview+(s.kbPath?kbLinkHtml(s.kbPath):''),
+        actions:action('listen-retry','Ещё раз',true)+action('listen-to-level','К уровню')+action('listen-home','К аудированию'),
+        note:'Ошибки можно разобрать здесь. В общий банк они не попадают.'});
+    }
     return `<div class="summary-wrap">
       <section class="summary-card">
         <div class="summary-top">
@@ -843,8 +852,9 @@
     const pct = finished ? 100 : Math.round(((pos + (s.checked ? 1 : 0)) / total) * 100);
     const count = finished ? "Итог" : isDlg ? `Диалог ${pos + 1} / ${total}` : `Вопрос ${pos + 1} / ${total}`;
     const title = `Аудирование · ${s.section.title}`;
-    layer.innerHTML = `<div class="listen-shell">
-      <header class="session-top listen-top">
+    const mistHeader=KO.Mist?.sessionHeader?.({title,subtitle:s.level.title,count,progress:pct,exitAction:"listen-exit",exitLabel:"Выйти из аудирования"});
+    layer.innerHTML = `<div class="listen-shell ${mistHeader?"mist-learning-session":""}">
+      ${mistHeader || `<header class="session-top listen-top">
         <button type="button" class="session-exit" data-action="listen-exit" aria-label="Выйти из аудирования">${icon("arrowLeft", 18)}<span>Выйти</span></button>
         <div class="session-top__center">
           <div class="session-top__title">${esc(title)}</div>
@@ -852,11 +862,12 @@
         </div>
         <div class="session-top__right"><span class="session-count">${count}</span></div>
       </header>
-      <div class="session-progress"><span style="width:${pct}%"></span></div>
+      <div class="session-progress"><span style="width:${pct}%"></span></div>`}
       <div class="session-scroll">
         <div class="listen-wrap">${finished ? summaryHtml() : isDlg ? dialogueHtml() : choiceHtml()}</div>
       </div>
     </div>`;
+    KO.Mist?.mountSessionActions?.(layer);
     const sc = layer.querySelector(".session-scroll");
     if (sc) sc.scrollTop = 0;
   }
@@ -1190,7 +1201,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (!S.session || !layer) return;
-    if (document.querySelector(".modal-backdrop")) return;
+    if (document.querySelector(".modal-backdrop, dialog.sl-dialog[open]")) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     const s = S.session;

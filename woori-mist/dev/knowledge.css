@@ -1,0 +1,179 @@
+
+/* Mist knowledge system — shared across every article, not the Aurora component skin. */
+html.aurora-app body .mist .mist-knowledge{max-width:1160px;margin:0 auto}
+.mist-knowledge .kb-layout{grid-template-columns:clamp(292px,28vw,318px) minmax(0,1fr);gap:20px;align-items:start}
+html.aurora-app body .mist .mist-knowledge .kb-tree{top:86px;max-height:calc(100dvh - 106px);background:var(--air)!important;border:0!important;border-radius:18px!important;box-shadow:var(--shade)!important;padding:14px;min-width:0}
+.mist-knowledge .kb-tree__head{padding:8px 8px 14px;flex:none}
+.mist-knowledge .kb-tree__head b{font-size:15px;font-weight:650;gap:7px}
+.mist-knowledge .kb-tree__head b svg{color:var(--tone)}
+.mist-knowledge .kb-tree__head span{font-size:14px;margin-left:auto;color:var(--muted)}
+html.aurora-app body .mist .mist-knowledge .kb-search{margin:0 0 12px;padding:0 11px;min-height:44px;background:var(--wash)!important;border:1px solid var(--edge)!important;border-radius:12px;color:var(--tone);flex:none}
+html.aurora-app body .mist .mist-knowledge .kb-search:focus-within{border-color:var(--tone)!important;box-shadow:0 0 0 2px var(--tint)!important}
+html.aurora-app body .mist .mist-knowledge .kb-search input{font-size:14px;color:var(--ink)!important}
+html.aurora-app body .mist .mist-knowledge .kb-search input::placeholder{color:var(--muted)!important}
+.mist-knowledge .kb-tree__body,.mist-knowledge .kb-search-results{min-height:0;padding:0 2px 6px;scrollbar-color:var(--tone) transparent;overscroll-behavior:contain}
+.mist-knowledge .kb-group{margin-bottom:5px}
+html.aurora-app body .mist .mist-knowledge .kb-group__summary{display:grid;grid-template-columns:18px minmax(0,1fr) auto 14px;min-height:44px;gap:7px;padding:9px 8px;border-radius:11px;font-size:15px;color:var(--ink)!important;font-weight:600;line-height:1.35;letter-spacing:0}
+.mist-knowledge .kb-group__summary em{font-size:14px;color:var(--muted);font-style:normal;font-weight:400;min-width:18px;text-align:right}
+html.aurora-app body .mist .mist-knowledge .kb-group__summary svg{color:var(--tone)!important}
+html.aurora-app body .mist .mist-knowledge .kb-group[open]>.kb-group__summary{background:transparent!important;color:var(--tone)!important}
+.mist-knowledge .kb-group__body{padding:7px 0 3px}
+html.aurora-app body .mist .mist-knowledge .kb-sub__label{padding:13px 10px 5px;line-height:1.4;font-size:10px;font-weight:650;letter-spacing:.07em;color:var(--muted)!important}
+html.aurora-app body .mist .mist-knowledge .kb-link{display:block;padding:9px 10px;line-height:1.45;font-size:14px;font-weight:400;background:transparent!important;color:var(--ink)!important;border-radius:10px!important;overflow-wrap:anywhere;box-shadow:none!important}
+html.aurora-app body .mist .mist-knowledge .kb-link:hover{background:var(--wash)!important;color:var(--tone)!important}
+html.aurora-app body .mist .mist-knowledge .kb-link.is-active{background:var(--tint)!important;color:var(--tone)!important;font-weight:500}
+html.aurora-app body .mist .mist-knowledge .kb-result{padding:12px 10px;border:1px solid var(--edge);background:var(--sheet);margin:7px 0;border-radius:12px;gap:5px}
+.mist-knowledge .kb-result__group{color:var(--tone);font-size:10px}
+.mist-knowledge .kb-result b{font-size:14px;font-weight:650}
+.mist-knowledge .kb-result__snippet,.mist-knowledge .kb-search-head{color:var(--muted);font-size:12px;line-height:1.5}
+html.aurora-app body .mist .mist-knowledge .kb-article{min-width:0;background:var(--air)!important;border:0!important;border-radius:18px!important;box-shadow:var(--shade)!important;padding:clamp(16px,3vw,30px)!important;color:var(--ink)!important;overflow:visible}
+html.aurora-app body .mist .mist-knowledge .kb-article__body{max-width:none;width:100%;margin:0;container-type:inline-size}
+.mist-knowledge .m-kb-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 21px;padding-bottom:13px;border-bottom:1px solid var(--edge)}
+.mist-knowledge .m-kb-toolbar .kb-breadcrumbs{margin:0;min-height:28px;flex:1;min-width:0;font-size:12px;gap:6px;line-height:1.5}
+html.aurora-app body .mist .mist-knowledge .m-kb-toolbar .m-text{float:none;background:var(--sheet);color:var(--tone)!important;border:1px solid var(--edge);border-radius:11px;min-height:40px;padding:8px 12px;margin:0;font-size:13px;white-space:nowrap;box-shadow:none}
+html.aurora-app body .mist .mist-knowledge .kb-breadcrumbs a{color:var(--tone)!important;text-decoration:none!important}
+html.aurora-app body .mist .mist-knowledge .kb-breadcrumbs span,.mist-knowledge .kb-breadcrumbs i{color:var(--muted)!important;font-weight:500}
+.mist-knowledge .kb-head{margin:0 0 22px;gap:12px}
+.mist-knowledge .kb-head__text{min-width:0}
+html.aurora-app body .mist .mist-knowledge .kb-head .eyebrow{font-size:12px;font-weight:600;color:var(--tone)!important;margin:0 0 7px;text-transform:none;letter-spacing:.035em}
+html.aurora-app body .mist .mist-knowledge .kb-head h1{font-family:inherit;font-weight:650;font-size:clamp(26px,3.2vw,34px);line-height:1.27;letter-spacing:-.04em;color:var(--ink)!important;overflow-wrap:anywhere}
+.mist-knowledge .kb-head__ko{display:block;font-size:15px;line-height:1.45;margin:7px 0 0;color:var(--muted);font-weight:500;letter-spacing:0}
+html.aurora-app body .mist .mist-knowledge .kb-article p{font-size:15px;line-height:1.75;color:var(--ink)!important;overflow-wrap:anywhere}
+html.aurora-app body .mist .mist-knowledge .kb-article :is(.kb-lead,.kb-muted){color:var(--muted)!important;line-height:1.7}
+html.aurora-app body .mist .mist-knowledge .kb-article :is(h2,h3){font-family:inherit;line-height:1.4;font-weight:650;letter-spacing:-.02em;color:var(--ink)!important;overflow-wrap:anywhere}
+html.aurora-app body .mist .mist-knowledge .kb-article h2{font-size:21px}
+html.aurora-app body .mist .mist-knowledge .kb-article h3{font-size:17px}
+.mist-knowledge .kb-section{margin:25px 0}
+html.aurora-app body .mist .mist-knowledge .kb-article a:not(.btn):not(.m-cta):not(.kb-home-card):not(.kb-prevnext__item):not(.kb-lesson-row){color:var(--tone)!important;text-decoration-color:var(--tone)!important}
+html.aurora-app body .mist .mist-knowledge .kb-article a:not(.btn):not(.m-cta):hover{text-decoration:underline;text-underline-offset:3px}
+html.aurora-app body .mist .mist-knowledge .kb-article a.m-cta{background:var(--action)!important;color:#fff!important}
+html.aurora-app body .mist .mist-knowledge :is(.kb-callout,.kb-note,.kb-lesson-note,.kb-train-note){background:var(--wash)!important;color:var(--ink)!important;border:0!important;border-inline-start:3px solid var(--tone)!important;border-radius:12px!important;box-shadow:none!important;padding:15px 16px;margin:14px 0;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+html.aurora-app body .mist .mist-knowledge :is(.kb-callout,.kb-note,.kb-lesson-note,.kb-train-note) b{color:var(--tone)!important;font-weight:650}
+html.aurora-app body .mist .mist-knowledge :is(.kb-home-card,.kb-lesson-row,.kb-word,.kb-index-row,.kb-quote,.kb-build,.kb-prevnext__item,.kb-step,.kb-stat,.kb-example){background:var(--sheet)!important;border:1px solid var(--edge)!important;border-radius:14px!important;box-shadow:none!important;color:var(--ink)!important}
+html.aurora-app body .mist .mist-knowledge :is(.kb-home-card,.kb-lesson-row,.kb-prevnext__item):hover{background:var(--wash)!important;border-color:var(--tone)!important;transform:none!important}
+html.aurora-app body .mist .mist-knowledge :is(.kb-home-card__icon,.kb-lesson-row__num,.kb-example__audio){background:var(--tint)!important;color:var(--tone)!important;border-radius:11px!important;box-shadow:none!important}
+html.aurora-app body .mist .mist-knowledge :is(.kb-word__ex,.kb-build,.kb-example){background:var(--wash)!important}
+html.aurora-app body .mist .mist-knowledge :is(.kb-chip,.kb-pill,.pos){background:var(--tint)!important;color:var(--tone)!important;border:0!important;border-radius:8px!important;box-shadow:none!important;font-size:12px;line-height:1.45;padding:5px 9px;white-space:normal;overflow-wrap:anywhere}
+html.aurora-app body .mist .mist-knowledge .kb-chip--muted{background:var(--wash)!important;color:var(--muted)!important}
+html.aurora-app body .mist .mist-knowledge .kb-pill{min-height:36px;font-weight:550}
+html.aurora-app body .mist .mist-knowledge :is(.kb-say,.audio-btn){background:var(--tint)!important;color:var(--tone)!important;box-shadow:none!important;border:0!important;border-radius:10px!important;min-height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;flex:none;transform:none!important}
+html.aurora-app body .mist .mist-knowledge :is(.kb-word__note,.kb-source,.kb-example__note,.kb-word__status,.kb-word__ex-text .ru,.kb-table__ru,.kb-table__rule,.kb-related__label){color:var(--muted)!important;line-height:1.55}
+.mist-knowledge .kb-foot{margin-top:24px;padding-top:18px;border-top:1px solid var(--edge)!important}
+.mist-knowledge .kb-word-list,.mist-knowledge .kb-index-list{gap:10px}
+html.aurora-app body .mist .mist-knowledge .kb-index-row{margin-bottom:6px;padding:12px}
+.mist-knowledge .kb-word,.mist-knowledge .kb-example,.mist-knowledge .kb-home-card,.mist-knowledge .kb-lesson-row,.mist-knowledge .kb-quote{min-width:0;overflow-wrap:anywhere}
+.mist-knowledge .kb-word__head,.mist-knowledge .kb-word__badges{flex-wrap:wrap}
+.mist-knowledge .kb-article .m-more{background:var(--sheet);border:1px solid var(--edge);border-radius:14px;box-shadow:none;padding:15px}
+.mist-knowledge .kb-article .m-more summary{font-size:15px;font-weight:650;color:var(--tone)}
+/* Compact matrices remain tables; dense comparisons become labeled cards in narrow articles. */
+html.aurora-app body .mist .mist-knowledge .kb-table-wrap{width:100%;max-width:100%;margin:16px 0 22px;border:0!important;background:transparent!important;border-radius:14px!important;box-shadow:none;overflow-x:auto;scrollbar-color:var(--tone) transparent}
+html.aurora-app body .mist .mist-knowledge table{max-width:100%;width:100%;border:0!important;border-collapse:separate!important;border-spacing:0;min-width:0!important;background:var(--sheet);border-radius:14px;table-layout:auto;font-size:14px;line-height:1.6}
+html.aurora-app body .mist .mist-knowledge table th{background:var(--tint)!important;border:0!important;color:var(--tone)!important;font-size:12px;font-weight:650;text-transform:none;letter-spacing:0;padding:13px 12px;white-space:normal;overflow-wrap:anywhere;text-align:left;vertical-align:middle}
+html.aurora-app body .mist .mist-knowledge table td{background:var(--sheet)!important;color:var(--ink)!important;font-size:14px;line-height:1.65;padding:13px 12px;border:0!important;border-bottom:1px solid var(--edge)!important;vertical-align:top;overflow-wrap:anywhere;white-space:normal}
+html.aurora-app body .mist .mist-knowledge table tbody tr:nth-child(even) td{background:var(--wash)!important}
+html.aurora-app body .mist .mist-knowledge table td .ko{color:var(--ink)!important;font-weight:600;line-height:1.6}
+html.aurora-app body .mist .mist-knowledge table .kb-table__group td{background:var(--tint)!important;color:var(--tone)!important;font-weight:650}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table{display:block!important;background:transparent;border-radius:0}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table :is(thead,.m-heading){display:none!important}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table tbody{display:grid!important;grid-template-columns:1fr;gap:12px;width:100%!important}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table tr:not(.m-heading){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px;padding:17px;width:100%!important;background:var(--sheet)!important;border:1px solid var(--edge)!important;border-radius:15px;min-width:0}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table tr.m-kb-table-group{display:block!important;background:var(--tint)!important;padding:8px 12px}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table tr td{display:block!important;width:auto!important;min-width:0!important;background:transparent!important;border:0!important;padding:0;white-space:normal!important;text-align:left}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table tr td:first-child{font-size:20px;font-weight:650;color:var(--tone)!important}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table td[data-col]:before{display:block;content:attr(data-col);font-family:inherit;font-size:11px;font-weight:650;letter-spacing:.03em;color:var(--muted);margin:0 0 5px;line-height:1.4;text-transform:none}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table .m-kb-table-group td:before{display:none}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table td a{display:inline-block;background:var(--tint);padding:5px 8px;border-radius:8px;text-decoration:none!important;font-weight:600;font-size:13px;line-height:1.45;margin:2px 0}
+html.aurora-app body .mist .mist-knowledge[data-kb-path="grammar/homographs"] .m-kb-rich-table tr:not(.m-heading){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-areas:"form example" "meaning example" "source example";align-items:start}
+.mist-knowledge[data-kb-path="grammar/homographs"] .m-kb-rich-table td:nth-child(1){grid-area:form}
+.mist-knowledge[data-kb-path="grammar/homographs"] .m-kb-rich-table td:nth-child(2){grid-area:meaning}
+html.aurora-app body .mist .mist-knowledge[data-kb-path="grammar/homographs"] .m-kb-rich-table td:nth-child(3){grid-area:example;background:var(--wash)!important;padding:12px;border-radius:12px;line-height:1.8}
+.mist-knowledge[data-kb-path="grammar/homographs"] .m-kb-rich-table td:nth-child(4){grid-area:source}
+@container(max-width:480px){
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table tr:not(.m-heading){grid-template-columns:1fr!important;gap:12px}
+html.aurora-app body .mist .mist-knowledge[data-kb-path="grammar/homographs"] .m-kb-rich-table tr:not(.m-heading){grid-template-areas:"form" "meaning" "example" "source"}
+html.aurora-app body .mist .mist-knowledge table :is(th,td){font-size:13px;padding:9px 8px}
+}
+@media(max-width:920px){
+.mist-knowledge .kb-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+html.aurora-app body .mist .mist-knowledge .kb-tree{max-height:60dvh;position:static}
+html.aurora-app body .mist .mist-knowledge .kb-tree-toggle{background:var(--air)!important;border:1px solid var(--edge)!important;border-radius:12px!important;color:var(--tone)!important;box-shadow:none!important}
+html.aurora-app body .mist .mist-knowledge .kb-search input{font-size:14px}
+html.aurora-app body .mist .mist-knowledge .kb-link{min-height:42px}
+}
+@media(max-width:600px){
+.mist-knowledge .m-kb-toolbar{margin-bottom:16px}
+html.aurora-app body .mist .mist-knowledge .kb-head h1{font-size:26px}
+html.aurora-app body .mist .mist-knowledge .kb-article p{font-size:14px}
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table tr:not(.m-heading){padding:14px}
+}
+
+
+/* Keep actual comparison matrices and compact numeric tables on roomy screens. */
+html.aurora-app body .mist .mist-knowledge .m-kb-rich-table tbody tr:nth-child(even) td{background:transparent!important}
+html.aurora-app body .mist .mist-knowledge[data-kb-path="grammar/homographs"] .m-kb-rich-table tbody tr:nth-child(even) td:nth-child(3){background:var(--wash)!important}
+html.aurora-app body .mist .mist-knowledge[data-kb-path="grammar/homographs"] .m-kb-homograph-later tr:not(.m-heading){grid-template-areas:"form example" "meaning example";grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+html.aurora-app body .mist .mist-knowledge .m-kb-repeated-table{min-width:500px!important}
+html.aurora-app body .mist .mist-knowledge .kb-word__ex{border-radius:11px;padding:10px;border:0!important;margin-top:8px}
+html.aurora-app body .mist .mist-knowledge :is(.kb-word__ru,.kb-word__ex-text){font-size:14px;line-height:1.55}
+html.aurora-app body .mist .mist-knowledge .kb-word__ko{font-size:21px}
+html.aurora-app body .mist .mist-knowledge .kb-word__status{font-size:11px}
+html.aurora-app body .mist .mist-knowledge .kb-home-card :is(b,span,em){line-height:1.5}
+html.aurora-app body .mist .mist-knowledge .kb-home-card em{color:var(--tone)!important}
+@container(max-width:480px){
+html.aurora-app body .mist .mist-knowledge[data-kb-path="grammar/homographs"] .m-kb-homograph-later tr:not(.m-heading){grid-template-areas:"form" "meaning" "example";grid-template-columns:1fr!important}
+html.aurora-app body .mist .mist-knowledge .m-kb-adaptive-table{display:block!important;background:transparent!important}
+html.aurora-app body .mist .mist-knowledge .m-kb-adaptive-table :is(thead,.m-heading){display:none!important}
+html.aurora-app body .mist .mist-knowledge .m-kb-adaptive-table tbody{display:grid!important;grid-template-columns:1fr;gap:10px}
+html.aurora-app body .mist .mist-knowledge .m-kb-adaptive-table tr:not(.m-heading){display:grid!important;grid-template-columns:1fr;gap:10px;padding:14px;background:var(--sheet)!important;border:1px solid var(--edge)!important;border-radius:14px;min-width:0}
+html.aurora-app body .mist .mist-knowledge .m-kb-adaptive-table tbody tr td{padding:0!important;border:0!important;background:transparent!important;font-size:14px;line-height:1.65;text-align:left}
+html.aurora-app body .mist .mist-knowledge .m-kb-adaptive-table td[data-col]:before{display:block;content:attr(data-col);font-size:11px;color:var(--muted);font-weight:650;margin-bottom:3px}
+}
+
+/* Seoul Navigator */
+.mist-knowledge .kb-tree__head{display:flex;align-items:center;padding:4px 10px 12px}
+.mist-knowledge .sn-close,.mist-knowledge .sn-drawer:not([open]){display:none}
+.mist-knowledge .sn-scene{flex:none;padding:14px 15px;margin-bottom:12px;border-radius:15px;background:linear-gradient(90deg,var(--mist) 2%,transparent 98%),url('../seoul.png') center top /100% 300% no-repeat;color:var(--ink);font-size:14px}
+.mist-knowledge .sn-scene span{color:var(--muted)}
+.mist-knowledge .sn-scene b{display:block;font-size:15px;margin:9px 0;font-weight:600}
+.mist-knowledge .sn-scene a{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:8px 11px;background:var(--air);border-radius:11px;color:var(--tone);line-height:20px;word-break:keep-all}
+.mist-knowledge .sn-scene a svg{flex:none}
+.mist-knowledge .is-searching .sn-scene{display:none}
+.mist-knowledge .kb-group__body{border-left:1px solid var(--edge);margin-left:17px;padding:0 0 0 6px}
+.mist-knowledge .sn-sub>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 9px;cursor:pointer;font-size:15px;line-height:21px;font-weight:600;color:var(--ink);border-radius:11px;text-wrap:pretty}
+.mist-knowledge .sn-sub>summary::-webkit-details-marker{display:none}
+.mist-knowledge .sn-sub>summary:after{content:'+';color:var(--muted);font-weight:400}
+.mist-knowledge .sn-sub[open]>summary:after{content:'−'}
+.mist-knowledge .sn-sub>summary:hover{background:var(--wash)}
+html.aurora-app body .mist .mist-knowledge .sn-sub .kb-link{padding:8px 9px 8px 23px}
+html.aurora-app body .mist .mist-knowledge .kb-tree .kb-link{word-break:keep-all;overflow-wrap:break-word;line-height:20px;margin-block:2px}
+.mist-knowledge .kb-link small{display:block;margin-top:1px;font:inherit;font-weight:400;color:var(--muted)}
+html.aurora-app .mist-knowledge .kb-link.is-active:before{left:-10px;top:18px;width:7px;height:7px;background:var(--tone)!important;box-shadow:0 0 0 3px var(--tint)}
+.mist-knowledge .sn-drawer{position:fixed;inset:0 auto 0 0;margin:0;padding:0;width:min(92vw,350px);height:100dvh;max-height:none;max-width:none;color:var(--ink);background:var(--mist);border:0;border-radius:0 18px 18px 0;overflow:hidden}
+.mist-knowledge .sn-drawer::backdrop{background:#15183159}
+body:has(.sn-drawer[open]){overflow:hidden}
+html.aurora-app body .mist .mist-knowledge .sn-drawer .kb-tree{display:flex;height:100%;max-height:none;position:static;background:transparent!important;padding-block:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-bottom))}
+.mist-knowledge .sn-drawer .sn-close{display:grid;place-items:center;width:40px;height:40px;background:transparent;color:var(--tone);border:0;cursor:pointer}
+@media(max-height:560px){.mist-knowledge .sn-scene{display:none}}
+
+/* Numerals, prices and time — the layout follows available article width. */
+.num-sheet{container-type:inline-size;margin:16px 0 22px}
+.num-list{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;background:var(--edge);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+.num-item{display:grid;grid-template-columns:minmax(0,31%) minmax(0,1fr) 36px;align-items:center;gap:6px;padding:4px 6px 4px 12px;background:var(--sheet);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.num-basic .num-item{grid-template-columns:24px minmax(0,1fr) 36px}
+.num-item b{font-variant-numeric:tabular-nums;color:var(--tone);font-weight:600}
+.num-item [lang=ko]{font-size:16px;word-break:keep-all;color:var(--ink)}
+.num-item small{display:block;color:var(--muted);font-size:13px}
+@container (min-width:340px){.num-basic{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:560px){.num-list:not(.num-basic){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+html.aurora-app body .mist #kb-article a.m-cta:any-link,
+html.aurora-app body .mist a.m-cta:any-link{background:#5045ab!important;color:#fff!important;-webkit-text-fill-color:#fff;text-decoration:none!important}
+.pos-study{margin-block:16px;line-height:1.55;container-type:inline-size}
+.pos-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:14px}
+.pos-tile{background:var(--wash);border:1px solid var(--edge);border-radius:16px;text-align:center;padding:10px;font-size:14px;color:var(--ink)}
+.pos-tile>svg{width:min(120px,100%);display:block;margin:auto;color:var(--muted)}
+.pos-answer b{color:var(--tone);font-size:20px}
+.pos-answer div{word-break:keep-all;margin-top:4px}
+.pos-study [hidden]{display:none!important}
+.pos-study button{max-width:100%;white-space:normal}
+@container(min-width:780px){.pos-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

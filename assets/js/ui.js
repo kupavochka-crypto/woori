@@ -144,6 +144,8 @@
 
   function audioUrl(audio) {
     if (!audio) return null;
+    const corrected=window.KO_AUDIO_OVERRIDES?.[audio.kind+':'+audio.id];
+    if(corrected)return corrected;
     switch (audio.kind) {
       case "word":
         return `assets/audio/words/${audio.id}.m4a`;
@@ -281,6 +283,7 @@
   let toastTimer = null;
 
   function toast(message, type = "info") {
+    if (window.KO?.Seoul && KO.UI.toast !== toast) return KO.UI.toast(message, type);
     let el = document.getElementById("toast");
     if (!el) {
       el = document.createElement("div");

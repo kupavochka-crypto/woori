@@ -1,0 +1,169 @@
+/* Woori Mist · shared exercise components. Loaded only by mist.html.
+   A session is a distinct teaching surface, not a restyled Aurora panel. */
+html.aurora-app body .mist-learning-session {
+  background:radial-gradient(ellipse at 10% 12%,var(--tint),transparent 72%),var(--mist)!important;
+  color:var(--ink); min-height:100dvh;
+  --mist-session-width:760px;
+  --mist-session-space:clamp(16px,3vw,30px);
+  --mist-good:light-dark(#226747,#a1e4bf);
+  --mist-bad:light-dark(#a13f56,#ffb5c3);
+  --mist-good-surface:color-mix(in srgb,var(--mist-good) 10%,var(--sheet));
+  --mist-bad-surface:color-mix(in srgb,var(--mist-bad) 9%,var(--sheet));
+}
+html.aurora-app body .listen-shell.mist-learning-session {min-height:0;height:100%;}
+.mist-session-head{position:sticky;top:0;z-index:25;flex:none;background:color-mix(in srgb,var(--sheet) 88%,transparent);border-bottom:1px solid var(--edge);padding-bottom:14px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+html.aurora-app body .mist-session-row{position:static;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;max-width:1160px;width:100%;margin:auto;padding:16px 24px 12px;display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2.4fr) minmax(90px,1fr);align-items:center;gap:14px;}
+.mist-session-kicker{font-size:10px;font-weight:650;letter-spacing:.15em;line-height:1.2;color:var(--tone);margin-bottom:4px;}
+html.aurora-app body .mist-learning-session .session-top__title{font-family:inherit;font-weight:650;font-size:clamp(15px,2vw,20px);letter-spacing:-.025em;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+html.aurora-app body .mist-learning-session .session-top__sub{font-size:12px;line-height:1.4;margin-top:3px;white-space:normal;overflow-wrap:anywhere;color:var(--muted)}
+html.aurora-app body .mist-learning-session .session-top__right{justify-self:end;justify-content:flex-end;flex-wrap:wrap;gap:5px;max-width:100%}
+html.aurora-app body .mist-learning-session .session-exit{justify-self:start;min-width:44px;min-height:44px;gap:8px;padding:8px 13px;border-radius:12px;background:var(--air)!important;border:1px solid var(--edge)!important;color:var(--tone)!important;font-size:13px;font-weight:650;box-shadow:none!important;transform:none!important}
+html.aurora-app body .mist-learning-session .session-exit:hover{background:var(--wash)!important;border-color:var(--tone)!important}
+html.aurora-app body .mist-learning-session .session-count,html.aurora-app body .mist-learning-session .session-timer{color:var(--tone);background:var(--tint)!important;border:0!important;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.25;font-weight:650;font-variant-numeric:tabular-nums}
+.mist-session-track{width:min(var(--mist-session-width),calc(100% - 44px));margin:0 auto}
+html.aurora-app body .mist-learning-session .session-progress{height:6px;border-radius:10px;overflow:hidden;background:var(--tint)!important}
+html.aurora-app body .mist-learning-session .session-progress span{border-radius:10px;background:var(--action)!important}
+html.aurora-app body .mist-learning-session .session-scroll{padding:clamp(20px,4vw,48px) 20px max(36px,env(safe-area-inset-bottom));min-width:0;min-height:0;scroll-padding-bottom:28px;overscroll-behavior:contain}
+html.aurora-app body .mist-learning-session :is(.quiz-wrap,.listen-wrap,.summary-wrap){width:100%;max-width:var(--mist-session-width);margin:0 auto;padding:0;min-width:0}
+html.aurora-app body .mist-learning-session :is(.quiz-card,.summary-card){background:var(--air)!important;border:0!important;border-radius:18px!important;box-shadow:0 6px 22px #2f296009,0 1px 3px #35356308!important;padding:var(--mist-session-space);min-width:0;overflow:visible}
+.mist-learning-session .mist-exercise-heading{display:grid;gap:8px;margin-bottom:20px}
+html.aurora-app body .mist-learning-session .quiz-meta{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 3px}
+html.aurora-app body .mist-learning-session .quiz-meta .chip{display:inline-flex!important;align-items:center;gap:5px;border:0!important;color:var(--tone)!important;background:var(--tint)!important;box-shadow:none!important;min-height:28px;border-radius:8px!important;font-size:12px;font-weight:600;line-height:1.3;padding:6px 9px;white-space:normal;max-width:100%}
+html.aurora-app body .mist-learning-session .quiz-meta a.chip{min-height:34px;background:transparent!important;border:1px solid var(--edge)!important;}
+html.aurora-app body .mist-learning-session .quiz-prompt{font-family:inherit;font-weight:650;font-size:clamp(23px,3vw,30px);line-height:1.3;letter-spacing:-.035em;margin:8px 0 7px;overflow-wrap:anywhere;word-break:normal;color:var(--ink)}
+html.aurora-app body .mist-learning-session .mist-exercise-heading .quiz-prompt{margin:0}
+html.aurora-app body .mist-learning-session .quiz-instruction{font-size:14px;line-height:1.55;color:var(--muted)!important;margin:0 0 18px;font-weight:450}
+html.aurora-app body .mist-learning-session .mist-exercise-heading .quiz-instruction{margin:0}
+html.aurora-app body .mist-learning-session .quiz-body{display:grid;gap:16px;margin:0 0 18px;min-width:0}
+html.aurora-app body .mist-learning-session .quiz-display{display:grid;place-items:center;gap:4px;text-align:center;padding:clamp(18px,3vw,30px) 16px;margin:0;background:var(--wash)!important;border:0!important;box-shadow:none!important;border-radius:14px!important;min-width:0}
+html.aurora-app body .mist-learning-session .quiz-display--ko .quiz-word{font-family:var(--font-kr);font-size:clamp(36px,5.5vw,56px);font-weight:600;line-height:1.35;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
+html.aurora-app body .mist-learning-session .quiz-display .quiz-word--ru{font-size:clamp(24px,4vw,36px);font-weight:600;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
+html.aurora-app body .mist-learning-session .quiz-display .quiz-word--example{font-size:clamp(22px,3.8vw,34px);line-height:1.55;word-break:normal}
+html.aurora-app body .mist-learning-session .quiz-word-meta{gap:7px;margin-top:3px;font-size:12px;color:var(--muted)}
+html.aurora-app body .mist-learning-session .pos{background:transparent!important;color:var(--muted)!important;font-weight:500;font-size:12px;padding:0}
+html.aurora-app body .mist-learning-session .options{gap:12px;margin:0;min-width:0}
+html.aurora-app body .mist-learning-session .options--stack{grid-template-columns:1fr}
+html.aurora-app body .mist-learning-session .options--grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.aurora-app body .mist-learning-session .options--pills{justify-content:flex-start;gap:10px;padding:0}
+html.aurora-app body .mist-learning-session .option{background:var(--sheet)!important;border:1px solid var(--edge)!important;border-radius:13px!important;box-shadow:none!important;color:var(--ink)!important;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;font-size:16px;font-weight:550;line-height:1.45;text-align:left;white-space:normal;transform:none!important;transition:background .15s,border-color .15s}
+html.aurora-app body .mist-learning-session .option__key{width:26px;height:26px;border-radius:8px!important;background:var(--tint)!important;color:var(--tone)!important;font-size:12px;font-weight:650;flex:none}
+html.aurora-app body .mist-learning-session .option__text{font-size:inherit;line-height:1.5;overflow-wrap:anywhere;word-break:normal;flex:1}
+html.aurora-app body .mist-learning-session .option__text.ko{font-size:19px;font-weight:550;word-break:keep-all;overflow-wrap:anywhere}
+html.aurora-app body .mist-learning-session .options--pills .option{min-width:95px;justify-content:center;flex:1 1 100px;padding:12px 16px;max-width:180px}
+html.aurora-app body .mist-learning-session .options--pills .option__text{text-align:center}
+html.aurora-app body .mist-learning-session .option:hover:not(:disabled):not(.is-locked){background:var(--wash)!important;border-color:var(--tone)!important}
+html.aurora-app body .mist-learning-session .option.is-selected:not(.is-correct,.is-wrong){background:var(--tint)!important;border:1px solid var(--tone)!important;box-shadow:0 0 0 1px var(--tone)!important}
+html.aurora-app body .mist-learning-session .option.is-selected:not(.is-correct,.is-wrong) .option__key{background:var(--action)!important;color:white!important}
+html.aurora-app body .mist-learning-session .option.is-correct{background:var(--mist-good-surface)!important;border-color:var(--mist-good)!important;color:var(--ink)!important;box-shadow:none!important}
+html.aurora-app body .mist-learning-session .option.is-correct .option__key{background:var(--mist-good)!important;color:var(--sheet)!important}
+html.aurora-app body .mist-learning-session .option.is-wrong{background:var(--mist-bad-surface)!important;border-color:var(--mist-bad)!important}
+html.aurora-app body .mist-learning-session .option.is-wrong .option__key{background:var(--mist-bad)!important;color:var(--sheet)!important}
+html.aurora-app body .mist-learning-session .option__mark{color:var(--mist-good)!important}html.aurora-app body .mist-learning-session .option__mark--wrong{color:var(--mist-bad)!important}
+html.aurora-app body .mist-learning-session .option.is-locked,html.aurora-app body .mist-learning-session .option:disabled{opacity:1;cursor:default}
+html.aurora-app body .mist-learning-session .quiz-actions{border-top:1px solid var(--edge);display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:22px 0 0;padding:18px 0 0}
+html.aurora-app body .mist-learning-session .btn--primary{background:var(--action)!important;color:white!important;border:0!important;box-shadow:none!important;border-radius:13px!important;min-height:48px;font-size:15px;font-weight:650;padding:12px 20px;transform:none!important}
+html.aurora-app body .mist-learning-session .btn--primary:disabled{opacity:1;color:var(--muted)!important;background:var(--tint)!important;cursor:not-allowed}
+html.aurora-app body .mist-learning-session .btn--ghost{border:1px solid var(--edge)!important;color:var(--tone)!important;background:var(--sheet)!important;border-radius:12px!important;min-height:46px;font-weight:600;padding:11px 15px;box-shadow:none!important}
+html.aurora-app body .mist-learning-session .quiz-hint,html.aurora-app body .mist-learning-session .quiz-foot-note{color:var(--muted)!important;font-size:12px;line-height:1.5}
+html.aurora-app body .mist-learning-session .quiz-foot-note{margin-top:16px}
+html.aurora-app body .mist-learning-session :is(button,input,a):focus-visible{outline:2px solid var(--tone)!important;outline-offset:3px}
+html.aurora-app body .mist-learning-session .builder{max-width:none;width:100%;display:grid;gap:14px;margin:0}
+html.aurora-app body .mist-learning-session .builder__answer{min-height:86px;padding:14px;margin:0;border:1px dashed var(--tone)!important;border-radius:14px;background:var(--wash)!important;gap:8px}
+html.aurora-app body .mist-learning-session .builder__answer.is-correct{border:1px solid var(--mist-good)!important;background:var(--mist-good-surface)!important}
+html.aurora-app body .mist-learning-session .builder__answer.is-wrong{border:1px solid var(--mist-bad)!important;background:var(--mist-bad-surface)!important}
+html.aurora-app body .mist-learning-session .builder__placeholder,.mist-learning-session .builder__note{font-size:13px;color:var(--muted);line-height:1.5}
+html.aurora-app body .mist-learning-session .builder__pool{gap:10px}
+html.aurora-app body .mist-learning-session .token{padding:10px 15px;min-height:46px;border:1px solid var(--edge)!important;border-radius:12px!important;background:var(--sheet)!important;color:var(--ink)!important;box-shadow:none!important;font-size:17px;font-weight:550;transform:none!important}
+html.aurora-app body .mist-learning-session .token--placed{background:var(--action)!important;color:#fff!important;border-color:var(--action)!important}
+html.aurora-app body .mist-learning-session .token.is-used{opacity:.35}
+html.aurora-app body .mist-learning-session .text-input{width:100%;min-height:56px;background:var(--sheet)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:13px!important;padding:13px 15px;font-size:18px;box-shadow:none!important}
+html.aurora-app body .mist-learning-session .text-input.is-correct{border-color:var(--mist-good)!important}
+html.aurora-app body .mist-learning-session .text-input.is-wrong{border-color:var(--mist-bad)!important}
+html.aurora-app body .mist-learning-session .type-correct{color:var(--mist-bad);font-size:14px}
+html.aurora-app body .mist-learning-session .type-hint{font-size:13px;color:var(--muted);line-height:1.5}
+html.aurora-app body .mist-learning-session .audio-btn{min-height:38px;min-width:38px;border:0!important;box-shadow:none!important;border-radius:12px!important;background:var(--tint)!important;color:var(--tone)!important;padding:7px 10px;font-size:13px;font-weight:600;transform:none!important}
+html.aurora-app body .mist-learning-session .audio-btn:hover{background:var(--wash)!important}
+html.aurora-app body .mist-learning-session .audio-btn svg{width:17px;height:17px}
+html.aurora-app body .mist-learning-session .listen-hero,html.aurora-app body .mist-learning-session .listen-stage{background:var(--wash)!important;border:0!important;box-shadow:none!important;border-radius:14px!important;display:grid;justify-items:center;gap:12px;margin:0 0 16px;padding:24px 16px}
+html.aurora-app body .mist-learning-session .quiz-body .listen-hero{margin:0}
+html.aurora-app body .mist-learning-session .listen-hero .audio-btn,html.aurora-app body .mist-learning-session .listen-big{background:var(--action)!important;color:white!important;border:0!important;border-radius:14px!important;min-height:54px;padding:12px 22px;font-size:16px;font-weight:650;box-shadow:none!important;transform:none!important}
+html.aurora-app body .mist-learning-session .listen-big svg,html.aurora-app body .mist-learning-session .listen-hero .audio-btn svg{width:24px;height:24px}
+html.aurora-app body .mist-learning-session .listen-waves span{background:var(--tone)!important}
+.mist-learning-session .listen-hint,.mist-learning-session .listen-stage__hint{color:var(--muted);font-size:13px;text-align:center;line-height:1.45}
+html.aurora-app body .mist-learning-session .listen-speed{min-height:40px;padding:8px 12px;border:1px solid var(--edge)!important;border-radius:10px;background:var(--sheet)!important;color:var(--tone)!important;font-size:13px}
+html.aurora-app body .mist-learning-session .listen-speed.is-active{background:var(--tint)!important;border-color:var(--tone)!important}
+html.aurora-app body .mist-learning-session .feedback{border:1px solid var(--edge)!important;background:var(--wash)!important;border-radius:14px!important;padding:18px 16px;margin-top:18px;line-height:1.6;color:var(--ink)!important;box-shadow:none!important}
+html.aurora-app body .mist-learning-session .feedback.is-correct{background:var(--mist-good-surface)!important;border-color:color-mix(in srgb,var(--mist-good) 35%,var(--edge))!important}
+html.aurora-app body .mist-learning-session .feedback.is-wrong{background:var(--mist-bad-surface)!important;border-color:color-mix(in srgb,var(--mist-bad) 35%,var(--edge))!important}
+html.aurora-app body .mist-learning-session .feedback__head{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+html.aurora-app body .mist-learning-session .feedback__title{font-size:18px;font-weight:650}
+html.aurora-app body .mist-learning-session .feedback.is-correct :is(.feedback__title,.feedback__icon){color:var(--mist-good)!important}
+html.aurora-app body .mist-learning-session .feedback.is-wrong :is(.feedback__title,.feedback__icon,.fb-correct){color:var(--mist-bad)!important}
+html.aurora-app body .mist-learning-session .feedback__yours{font-size:13px;overflow-wrap:anywhere;color:var(--muted);flex-basis:100%}
+html.aurora-app body .mist-learning-session .feedback__explain{font-size:15px;color:var(--ink)!important;line-height:1.7;overflow-wrap:anywhere;margin-top:10px}
+html.aurora-app body .mist-learning-session .fb-word{border:0!important;padding:0;margin-top:14px}
+html.aurora-app body .mist-learning-session :is(.fb-example,.fb-reading__line){border:0!important;background:color-mix(in srgb,var(--sheet) 84%,transparent)!important;padding:12px;border-radius:12px;gap:10px;margin-top:10px;min-width:0}
+html.aurora-app body .mist-learning-session :is(.fb-word__ko,.fb-reading__ko){display:inline-flex;flex-wrap:wrap;align-items:center;color:var(--ink);font-weight:600;font-size:22px;gap:6px;max-width:100%;overflow-wrap:anywhere}
+html.aurora-app body .mist-learning-session .fb-reading__read{color:var(--tone);font-size:19px;font-weight:600}
+html.aurora-app body .mist-learning-session :is(.fb-word__ru,.fb-reading__ru,.fb-rule,.fb-example__text .ru,.fb-note){font-size:14px;color:var(--muted)!important;line-height:1.6;overflow-wrap:anywhere}
+html.aurora-app body .mist-learning-session .fb-example__text .ko{font-size:17px;font-weight:550;overflow-wrap:anywhere;line-height:1.5}
+html.aurora-app body .mist-learning-session .fb-kb__link{color:var(--tone)!important;background:transparent!important;border:0!important;font-size:13px;font-weight:600;text-align:left;padding-block:10px;min-height:38px;white-space:normal;overflow-wrap:anywhere}
+html.aurora-app body .mist-learning-session .m-gif{width:54px;height:54px;margin:0;border-radius:13px;border:0}
+html.aurora-app body .mist-learning-session .summary-top{display:grid;gap:8px;text-align:center;margin-bottom:22px}
+.mist-learning-session .summary-top h1{font-size:clamp(24px,4vw,34px);font-weight:650;line-height:1.3;letter-spacing:-.035em;margin:0}
+.mist-learning-session .summary-kicker{font-size:12px;color:var(--tone);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.mist-learning-session .summary-sub{font-size:15px;color:var(--muted);margin:0;line-height:1.6}
+html.aurora-app body .mist-learning-session :is(.summary-fact,.summary-wrong-row,.summary-perfect,.summary-goal-progress,.summary-goal-done){background:var(--wash)!important;border:0!important;border-radius:13px!important;box-shadow:none!important;color:var(--ink);padding:14px}
+html.aurora-app body .mist-learning-session .summary-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+html.aurora-app body .mist-learning-session :is(.summary-note,.summary-fact span,.summary-wrong-row__main span){color:var(--muted);font-size:13px;line-height:1.6}
+html.aurora-app body .mist-learning-session .listen-q{border-top:1px solid var(--edge)!important;padding:20px 0 6px}
+html.aurora-app body .mist-learning-session .listen-q h3{line-height:1.4;font-size:18px;font-weight:600;overflow-wrap:anywhere}
+html.aurora-app body .mist-learning-session :is(.listen-q__num,.listen-transcript__speaker){background:var(--tint)!important;color:var(--tone)!important;border-radius:8px;box-shadow:none}
+html.aurora-app body .mist-learning-session :is(.listen-transcript,.listen-dialogue-result,.listen-q__fb){background:var(--wash)!important;border:1px solid var(--edge)!important;border-radius:14px!important;box-shadow:none!important;padding:14px;color:var(--ink)}
+html.aurora-app body .mist-learning-session .listen-transcript__text .ko{font-size:17px;line-height:1.5;color:var(--ink)}
+html.aurora-app body .mist-learning-session .listen-transcript__text .ru{font-size:13px;color:var(--muted);line-height:1.5}
+@media(max-width:600px){
+  html.aurora-app body .mist-session-row{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:12px 14px 10px}
+  .mist-session-kicker{font-size:9px;letter-spacing:.08em}
+  html.aurora-app body .mist-learning-session .session-top__title{font-size:14px}
+  html.aurora-app body .mist-learning-session .session-top__sub{font-size:11px}
+  html.aurora-app body .mist-learning-session .session-exit{padding:7px 10px;min-width:44px}
+  .mist-learning-session .session-exit span{display:none}
+  html.aurora-app body .mist-learning-session .session-count{font-size:11px;padding:7px}
+  .mist-session-track{width:calc(100% - 28px)}
+  html.aurora-app body .mist-learning-session .session-scroll{padding:14px 12px max(24px,env(safe-area-inset-bottom));}
+  html.aurora-app body .mist-learning-session :is(.quiz-card,.summary-card){padding:18px 14px}
+  html.aurora-app body .mist-learning-session .options--grid{grid-template-columns:1fr}
+  html.aurora-app body .mist-learning-session .option{min-height:52px;padding:10px 12px}
+  html.aurora-app body .mist-learning-session .quiz-actions .btn--primary{width:100%;justify-content:center}
+  html.aurora-app body .mist-learning-session .quiz-hint{display:none}
+  html.aurora-app body .mist-learning-session .summary-actions>*{flex:1 1 100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.mist-learning-session *{scroll-behavior:auto!important;transition:none!important;animation-duration:0.01ms!important}}
+
+/* Semantic contrast in nested legacy text and state badges. */
+html.aurora-app body .mist-learning-session .listen-big .listen-big__label{color:#fff!important}
+html.aurora-app body .mist-learning-session .feedback__yours{background:color-mix(in srgb,var(--sheet) 75%,transparent)!important;color:var(--ink)!important;border-radius:8px;padding:7px 10px;margin-left:0;line-height:1.5}
+html.aurora-app body .mist-learning-session .feedback .fb-correct b{color:var(--ink)!important}
+html.aurora-app body .mist-learning-session .listen-shell{border-radius:0}
+
+
+/* A fullscreen session must own a viewport-bounded scrollport. The body is
+   intentionally locked during training; unconstrained flex content cannot scroll. */
+html.aurora-app body .session-layer.mist-learning-session {
+  position:fixed;inset:0;height:100vh;height:100dvh;min-height:0;max-height:100dvh;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+html.aurora-app body .listen-shell.mist-learning-session {
+  height:100%;min-height:0;max-height:100%;display:flex;flex-direction:column;overflow:hidden;
+}
+html.aurora-app body .mist-learning-session .session-scroll {
+  flex:1 1 0%;min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;
+  scrollbar-gutter:stable;scrollbar-width:auto;scrollbar-color:var(--tone) transparent;
+  scroll-padding-bottom:100px;-webkit-overflow-scrolling:touch;
+}
+/* Footer is a sibling of the scrollport, so it never covers feedback or answers. */
+.mist-session-footer{flex:none;position:relative;z-index:5;background:var(--air);border-top:1px solid var(--edge);padding:10px 20px max(10px,env(safe-area-inset-bottom));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+html.aurora-app body .mist-learning-session .mist-session-footer .quiz-actions{width:100%;max-width:var(--mist-session-width);margin:0 auto;border:0;padding:0;min-height:48px;display:flex;align-items:center;gap:12px;box-shadow:none;background:transparent}
+html.aurora-app body .mist-learning-session .session-scroll{scroll-padding-bottom:16px}
+@media(max-width:600px){.mist-session-footer{padding:10px 12px max(10px,env(safe-area-inset-bottom))}}

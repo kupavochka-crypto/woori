@@ -1694,30 +1694,35 @@ html.aurora-app .kb-page {
   margin: 0 auto;
 }
 html.aurora-app .kb-tree {
-  background: var(--glass) !important;
-  border: 1px solid var(--glass-border) !important;
-  border-radius: 24px !important;
-  box-shadow: var(--shadow-sm) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  backdrop-filter: blur(22px) saturate(145%);
-  padding: 14px 12px 16px !important;
+  background: var(--reading-bg);
+  border-color: var(--glass-border);
+  box-shadow: none;
+  padding: 12px;
 }
-html.aurora-app .kb-tree__head,
-html.aurora-app .kb-search {
-  background: transparent !important;
-  border-color: transparent !important;
+html.aurora-app .kb-tree__head {
+  border-color: transparent;
 }
 html.aurora-app .kb-search {
-  background: var(--glass-strong) !important;
-  border: 1px solid var(--glass-border) !important;
-  border-radius: 14px !important;
-  box-shadow: none !important;
+  background: var(--glass-strong);
+  border-color: var(--glass-border);
 }
+
 html.aurora-app .kb-search input {
   color: var(--ink) !important;
 }
 html.aurora-app .kb-search input::placeholder {
   color: var(--faint) !important;
+}
+html.aurora-app .kb-search:focus-within {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-strong) 15%, transparent);
+}
+html.aurora-app .kb-group[open] > .kb-group__summary,
+html.aurora-app .kb-group[open] > .kb-group__summary svg {
+  color: var(--accent-strong);
+}
+html.aurora-app .kb-link.is-active::before {
+  content: none;
 }
 html.aurora-app .kb-group__summary,
 html.aurora-app .kb-sub__label {
@@ -1733,10 +1738,10 @@ html.aurora-app .kb-link:hover {
   color: var(--ink) !important;
 }
 html.aurora-app .kb-link.is-active {
-  background: linear-gradient(135deg, rgba(78, 99, 245, 0.13), rgba(201, 62, 150, 0.1)) !important;
+  background: color-mix(in srgb, var(--accent-strong) 12%, transparent) !important;
   color: var(--accent-strong) !important;
   font-weight: 750;
-  box-shadow: inset 2px 0 0 #7a4fe8;
+  box-shadow: inset 3px 0 0 currentColor;
 }
 html.aurora-app .kb-article {
   background: var(--reading-bg) !important;
@@ -1880,22 +1885,13 @@ html.aurora-app .kb-prevnext__item:hover {
   background: var(--glass-strong) !important;
   border-color: rgba(122, 79, 232, 0.3) !important;
 }
-html.aurora-app .kb-mobile-bar {
-  background: color-mix(in srgb, var(--bg) 65%, transparent) !important;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border-color: var(--glass-border) !important;
+html.aurora-app :is(.study-topics, .kb-tree-toggle) {
+  background: var(--reading-bg);
+  color: var(--accent-strong);
+  border-color: color-mix(in srgb, currentColor 32%, transparent);
 }
-html.aurora-app .kb-tree-toggle,
-html.aurora-app .kb-mobile-search {
-  background: var(--glass-strong) !important;
-  border-color: var(--glass-border) !important;
-  color: var(--ink-2) !important;
-}
-html.aurora-app .kb-backdrop {
-  background: rgba(14, 11, 30, 0.45) !important;
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+html.aurora-app :is(.study-topics, .kb-tree-toggle):is(:hover, :focus-visible) {
+  border-color: currentColor;
 }
 
 /* ── Награды ────────────────────────────────────────────────────────────── */
