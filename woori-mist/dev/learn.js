@@ -212,7 +212,7 @@
   function home(stats){
     const g=next(),m=KO.Woori.mentorInfo(),num=new Set([0,1,...Object.values(S.journey())]).size;
     return `<div class="sj-grid"><div><section class="sj-hero">${portrait(member(),'sj-art')}
-      <div class="sj-row"><a class="sj-change" href="#/profile">${member().artistName} · Сменить наставника ${icon("chevronRight",14)}</a><a class="sj-change" href="#/settings">${icon("settings",16)} Настройки</a></div>
+      <div class="sj-row"><a class="sj-change" href="#/profile">${member().artistName} · Сменить наставника ${icon("chevronRight",14)}</a><a class="sj-change" aria-label="Настройки" href="#/settings">${icon("settings",16)} Настройки</a></div>
       <div class="sj-stats">${[['Слова',stats.vocab.known],['Фразы',num],['Серия',stats.streak+' '+U.plural(stats.streak,['день','дня','дней'])]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
       <div class="sj-base"><small>Глава 01　·　Сеул</small><h1>С каждым словом<br>Сеул <em>чуть ближе.</em></h1>
       <div class="sj-meter"><div style="width:${m.pct}%"></div></div><div class="sj-row"><span>Уровень ${m.level}</span><span>${m.xp} ${m.next?'/ '+m.next.threshold:''} HP</span></div></div></section>
