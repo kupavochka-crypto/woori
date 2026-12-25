@@ -9,7 +9,7 @@ html.aurora-app body:before,html.aurora-app body:after,.m-still :is(.w-gif,.w-gi
 .m-header nav a{padding:7px 12px;gap:7px;font-size:14px;min-height:44px;border-radius:14px}
 .m-header nav a[aria-current],.m-header nav a:hover,.mist .on{background:var(--tint);color:var(--tone)}
 .m-header nav .m-mark{width:24px;height:24px;font-size:21px}
-.m-photo{display:block;width:40px;height:40px;object-fit:cover;object-position:center 25%;border-radius:50%;background:url('../mentors.png') var(--pos) 18% / 300% auto no-repeat;box-shadow:0 0 0 2px var(--tint)}
+.m-photo{display:block;width:40px;height:40px;object-fit:cover;object-position:center 25%;border-radius:50%;position:relative;overflow:hidden;container-type:size;flex:none;box-shadow:0 0 0 2px var(--tint)}
 html.aurora-app .mist .w-main{max-width:1160px;width:100%;margin:auto;padding:32px 22px 110px}
 .m-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
 .m-grid>*,.m-pairs>*,.m-step{min-width:0}
@@ -293,3 +293,46 @@ html.aurora-app body .mist .goal-ring__track{stroke:var(--tint)!important}
 html.aurora-app body .mist .goal-ring__value{stroke:var(--action)!important}
 html.aurora-app body .mist .goal-ring__center b{color:var(--tone)!important}
 @media(max-width:600px){html.aurora-app body .mist .m-extra-body .mode-grid{grid-template-columns:1fr}.mist .m-extra{padding:14px}}
+
+/* Mentor artwork. Keep each cell's original aspect ratio, with a small bleed. */
+.m-photo[data-sheet=three]{--portrait:url('../mentors.png');--frame:1/2;--cell:51cqh;--crop:300% 100%;--top:-9%}
+.m-photo[data-sheet=four]{--portrait:url('../mentors-four.png');--frame:2/3;--cell:68cqh;--crop:200% 200%;--top:-4%}
+.m-photo[data-sheet]::before{
+  content:"";position:absolute;left:50%;top:var(--top);transform:translateX(-50%);
+  width:max(103cqw,var(--cell));aspect-ratio:var(--frame);
+  background:var(--portrait) var(--mx) var(--my) / var(--crop) no-repeat;
+}
+.mist .sj-hero .sj-art[data-sheet]{--top:-1%;mask-image:linear-gradient(black 44%,transparent 79%)}
+.mist .sl-people .m-photo{width:65px;height:65px}
+html[data-color-theme=dark] .m-photo[data-sheet=three]{--portrait:url('../mentors-night.png')}
+html[data-color-theme=dark] .m-photo[data-sheet=four]{--portrait:url('../mentors-four-night.png')}
+html[data-color-theme=dark] body[data-mentor]{
+  --moon:color-mix(in srgb,var(--light) 68%,var(--hue));
+  --tint:color-mix(in srgb,var(--hue) 27%,var(--sheet));
+}
+html[data-color-theme=dark] .mist .sj-hero{
+  background:linear-gradient(155deg,#15162a,color-mix(in srgb,var(--hue) 9%,#1d1e34));
+  color:var(--ink);box-shadow:inset 0 0 0 1px #e6deff12,0 12px 30px #09091c26;
+}
+html[data-color-theme=dark] .sj-hero:after{
+  background:linear-gradient(90deg,#10112657,transparent 48%),linear-gradient(#11132970,transparent 23%,transparent 47%,#191b301a 70%,transparent);
+}
+html[data-color-theme=dark] .mist :is(.sj-change,.sj-stats div,.sj-post button:not(.sl-audio)){
+  background:#161930ad;color:var(--ink);border:1px solid #e6e2ff24;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+html[data-color-theme=dark] .mist .sj-stats small{color:#e0e1fc}
+html[data-color-theme=dark] .mist .sj-base h1{color:var(--ink)}
+html[data-color-theme=dark] .mist :is(.sj-base small,.sj-base em,.sj-post small,.sj-post button.sl-audio){color:var(--moon)}
+html[data-color-theme=dark] .sj-meter{background:#d9d5ff24}
+html[data-color-theme=dark] .sj-meter div{background:var(--moon)}
+html[data-color-theme=dark] .mist .sj-post{background:var(--sheet);color:var(--ink)}
+html[data-color-theme=dark] .mist .sj-post:before,
+html[data-color-theme=dark] .mist .sn-scene:before{filter:brightness(.46) saturate(1.35);mix-blend-mode:luminosity;opacity:.65}
+html[data-color-theme=dark] .mist .sj-post.closed:before{opacity:.27}
+html[data-color-theme=dark] .mist .sn-scene{position:relative;isolation:isolate;overflow:hidden;background:var(--sheet)}
+html[data-color-theme=dark] .mist .sn-scene:before{content:'';position:absolute;inset:0;z-index:-1;background:url('../seoul.png') center top /100% 300%;mask-image:linear-gradient(90deg,transparent 10%,black)}
+html[data-color-theme=dark] .m-header .m-brand .m-mark{
+  background:linear-gradient(145deg,#454365,#2d2c49);
+  color:var(--moon,var(--tone));
+  box-shadow:inset 0 0 0 1px #dedaff26,0 2px 8px #10102233;
+}

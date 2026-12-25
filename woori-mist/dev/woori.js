@@ -374,7 +374,7 @@
       <section class="sl-panel">${heading('Уровень '+m.level,'Коллекция наставников','<strong>'+m.xp+' HP</strong>')}
       ${meter(m.pct,'До следующего уровня')}
       <p>${m.next?`Ещё ${m.remaining} HP до галереи ${esc(m.next.artistName)}.`:'Все галереи открыты.'} Наставника на главной можно выбрать на любом уровне.</p>
-      <div class="sl-people">${people.map(p=>`<div class="${p.id===m.current?.id?'sl-current':''}"><img loading="lazy" src="${esc(portraitOf(p,1))}" alt=""><b>${esc(p.artistName)}</b><small>${p.threshold} HP</small><span>${icon(p.threshold>m.xp?'lock':p.id===m.current?.id?'crown':'checkCircle',15)} ${p.threshold>m.xp?'Закрыто':p.id===m.current?.id?'Сейчас':'Открыто'}</span></div>`).join('')}</div>
+      <div class="sl-people">${people.map(p=>`<div class="${p.id===m.current?.id?'sl-current':''}">${KO.Mist.portrait(p)}<b>${esc(p.artistName)}</b><small>${p.threshold} HP</small><span>${icon(p.threshold>m.xp?'lock':p.id===m.current?.id?'crown':'checkCircle',15)} ${p.threshold>m.xp?'Закрыто':p.id===m.current?.id?'Сейчас':'Открыто'}</span></div>`).join('')}</div>
       ${link('profile','Сменить наставника')}</section>
       <section class="sl-panel">${heading('Мои цели','Достижения','<strong>'+achievements.filter(a=>a.earned).length+' / '+achievements.length+'</strong>')}
       <div class="sl-grid">${achievements.map(a=>`<article class="sl-tile"><small>${icon(a.earned?'checkCircle':a.icon,16)} ${a.earned?'Получено':Math.min(a.cur,a.target)+' / '+a.target}</small><b>${esc(a.title)}</b><p>${esc(a.description)}</p>${a.note?'<small>'+esc(a.note)+'</small>':''}${meter(100*Math.min(a.cur,a.target)/a.target,a.title)}</article>`).join('')}</div></section>

@@ -125,9 +125,12 @@
     return `<section class="m-box"><h2>Что уже знакомо?</h2><p>Отметь пройденные уроки. Они станут доступны в практике. Можно поменять выбор позже.</p>${units.map(u=>button('known/'+u.id,(S.isCovered(u.id)?'✓ ':'○ ')+esc(u.title))).join('')}${link('learn','Открыть маршрут','m-cta')} ${link('trainer','К практике','m-text')}</section>`
   }
   const member=()=>members.find(m=>m.id===p.mentor)||members[6];
+  // Sprite coordinates use background-position percentages within each sheet.
+  const frames={jungkook:[0,0],jimin:[50,0],rm:[100,0],jin:[0,0],suga:[100,0],jhope:[0,100],v:[100,100]};
   function portrait(m=member(),cls=''){
-    const n=['jungkook','jimin','rm'].indexOf(m.id);
-    return n<0?`<img class="m-photo ${cls}" alt="${m.artistName}" src="assets/woori/portraits/${m.imageName}.png">`:`<span class="m-photo ${cls}" role="img" aria-label="${m.artistName}" style="--pos:${n*50}%"></span>`;
+    const [x,y]=frames[m.id]||frames.jungkook;
+    const sheet=['jin','suga','jhope','v'].includes(m.id)?'four':'three';
+    return `<span class="m-photo ${cls}" role="img" aria-label="${esc(m.artistName)}" data-sheet="${sheet}" style="--mx:${x}%;--my:${y}%"></span>`;
   }
   const nav=[['home','Сегодня','home'],['learn','Мой курс','book'],['trainer','Практика','practice'],['listening','Слушаем','headphones'],['progress','Мой путь','chart']];
   function listen(sectionId,stats){
@@ -473,5 +476,5 @@
     footer.className='mist-session-footer';
     footer.append(actions);shell.append(footer);
   }
-  KO.Mist={celebrate:()=>enabled()?gif():mark,sessionHeader,mountSessionActions,coreExample,steps:()=>all.filter(g=>completed(g)||S.isCovered(g.lesson)),first,test,listen,restore,backup:()=>p,sync,init,page,shell,decorate,layout,reaction,reward,theory,extras:()=>p.mode==='teacher',reset(){filter="Все";hint="";p=fresh();save();KO.rotation.clear()}};
+  KO.Mist={portrait,celebrate:()=>enabled()?gif():mark,sessionHeader,mountSessionActions,coreExample,steps:()=>all.filter(g=>completed(g)||S.isCovered(g.lesson)),first,test,listen,restore,backup:()=>p,sync,init,page,shell,decorate,layout,reaction,reward,theory,extras:()=>p.mode==='teacher',reset(){filter="Все";hint="";p=fresh();save();KO.rotation.clear()}};
 })();
