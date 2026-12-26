@@ -344,8 +344,7 @@ html[data-color-theme=dark] .m-header .m-brand .m-mark{
 .sj-grid>[data-mentor=jimin] .sj-hero,[data-mentor=jimin]>.sj-grid .sj-hero,body[data-mentor=jimin] #content .sj-hero{--rail:end;--veil:270deg;--drop:20cqw}
 .sj-grid>[data-mentor=rm] .sj-hero,[data-mentor=rm]>.sj-grid .sj-hero,body[data-mentor=rm] #content .sj-hero{--drop:23cqw}
 .sj-grid>[data-mentor=jin] .sj-hero,[data-mentor=jin]>.sj-grid .sj-hero,body[data-mentor=jin] #content .sj-hero{--drop:15cqw}
-.sj-grid>[data-mentor=suga] .sj-hero,[data-mentor=suga]>.sj-grid .sj-hero,body[data-mentor=suga] #content .sj-hero{--drop:16cqw}
-html[data-color-theme=dark] .sj-grid>[data-mentor=suga] .sj-hero,html[data-color-theme=dark] [data-mentor=suga]>.sj-grid .sj-hero,html[data-color-theme=dark] body[data-mentor=suga] #content .sj-hero{--rail:end;--veil:270deg;--drop:17cqw}
+.sj-grid>[data-mentor=suga] .sj-hero,[data-mentor=suga]>.sj-grid .sj-hero,body[data-mentor=suga] #content .sj-hero{--drop:20cqw}
 .sj-grid>[data-mentor=jhope] .sj-hero,[data-mentor=jhope]>.sj-grid .sj-hero,body[data-mentor=jhope] #content .sj-hero{--drop:18cqw}
 .sj-grid>[data-mentor=v] .sj-hero,[data-mentor=v]>.sj-grid .sj-hero,body[data-mentor=v] #content .sj-hero{--drop:14cqw}
 .mist .sj-grid .sj-hero{padding:4cqw;min-height:max(490px,calc(93cqw + 167px))}
@@ -370,3 +369,9 @@ html[data-color-theme=dark] .sj-grid>[data-mentor=suga] .sj-hero,html[data-color
   .mist .sj-grid .sj-hero .sj-stats div{padding-inline:1.5cqw}
   .mist .sj-grid .sj-stats small{letter-spacing:0}
 }
+
+/* Separate day and night frames for SUGA. */
+.m-photo[data-sheet=four][aria-label="SUGA"]{
+  --portrait:url('../../assets/woori/suga-day.webp');--frame:1/2;--cell:51cqh;--crop:100% 100%;--top:-7%;
+}
+html[data-color-theme=dark] .m-photo[data-sheet=four][aria-label="SUGA"]{--portrait:url('../../assets/woori/suga-night.webp')}
