@@ -209,7 +209,7 @@
     save();
   }
 
-  function recordActivity(correct) {
+  function recordActivity(correct, dailyCard=false) {
     const key = localDateKey();
     const prev = progress.activity[key] || { answers: 0, correct: 0 };
     const next = {
@@ -218,8 +218,9 @@
     };
     progress.activity[key] = next;
     // Опыт/HP в стиле Woori: +3 за верный ответ, +1 за попытку, +10 за выполнение цели дня.
-    let gained = correct ? 3 : 1;
-    if (next.answers === progress.dailyGoal) gained += 10;
+    let gained = dailyCard ? 20 : correct ? 3 : 1;
+    next.goalAwarded=prev.goalAwarded??(prev.answers>=progress.dailyGoal);
+    if (!next.goalAwarded && next.answers >= progress.dailyGoal){gained+=10;next.goalAwarded=true;}
     progress.xp = Math.max(0, (progress.xp || 0) + gained);
     save();
   }
@@ -314,14 +315,14 @@
   function computeStreak() {
     let cursor = new Date();
     let key = localDateKey(cursor);
-    if (!progress.activity[key] || !progress.activity[key].answers) {
+    if (!progress.activity[key]?.answers && progress.journey?.[key]==null) {
       cursor.setDate(cursor.getDate() - 1);
       key = localDateKey(cursor);
     }
     let streak = 0;
     for (let i = 0; i < 366; i++) {
       const a = progress.activity[key];
-      if (a && a.answers > 0) {
+      if (a?.answers > 0 || progress.journey?.[key]!=null) {
         streak += 1;
         cursor.setDate(cursor.getDate() - 1);
         key = localDateKey(cursor);
@@ -410,7 +411,7 @@
 
   function recordListeningResult(levelId, sectionId, correct, total, durationMs) {
     if (!levelId || !Number.isFinite(correct) || !Number.isFinite(total) || total <= 0) return null;
-    KO.Mist.reward();
+    KO.Mist.reward(correct===total);
     const pct = Math.round((correct / total) * 100);
     const prev = progress.listening[levelId] || { attempts: 0, best: 0, total: 0, done: false };
     progress.listening[levelId] = {
@@ -503,6 +504,7 @@
       dailyGoal: progress.dailyGoal,
       dailyDone: today.answers || 0,
       dailyPct: Math.min(100, Math.round(((today.answers || 0) / progress.dailyGoal) * 100)),
+      wordsRecalled:DATA.vocab.filter(w=>{const it=progress.items[itemKey('vocab',w.id)];return it?.correct>0||it?.recalled}).length,
       streak: computeStreak(),
       sessions: progress.sessions,
       mistakes,
@@ -561,8 +563,7 @@
     claimCard(date,id){
       if(date!==localDateKey()||Object.hasOwn(progress.journey,date))return false;
       progress.journey[date]=id;
-      progress.xp+=20;
-      save();
+      recordActivity(true,true);
       return true;
     },
     DAY,

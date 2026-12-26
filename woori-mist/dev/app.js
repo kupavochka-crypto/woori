@@ -333,9 +333,11 @@
     if(!lessons.some(l=>l.id===state.trainerLesson))state.trainerLesson='all';
     const filter=state.trainerLesson;
     function tile(mode){
-      const global=mode==='review'||mode==='mistakes';
+      const global=mode==='mistakes';
       const lessonId=!global&&filter!=='all'?filter:'';
       const info=Trainer.modeInfo(mode,lessonId?{lessonId}:{});
+      const quick=({words:'lex',grammar:'rules',reading:'sounds'})[mode];
+      if(!lessonId&&!info.ready&&quick)return `<button class="sl-tile" data-action="start-session" data-mode="${quick}"><b>${esc(info.title)}</b><p>${esc(info.desc)}</p><small>Быстрый старт</small></button>`;
       const hint=info.ready?[info.count+' '+plural(info.count,['задание','задания','заданий']),info.due?'к повторению '+info.due:'',info.fresh?'новых '+info.fresh:''].filter(Boolean).join(' · '):info.note||'Пока нет заданий';
       return `<button class="sl-tile" data-action="start-session" data-mode="${mode}" ${lessonId?'data-lesson-id="'+lessonId+'"':''} ${info.ready?'':'disabled'}>
         <small>${icon(info.ready?info.icon:'lock',17)} ${esc(info.ko)}</small>
@@ -346,9 +348,9 @@
       <option value="all">Все пройденные уроки</option>
       ${lessons.map(l=>`<option value="${l.id}" ${filter===l.id?'selected':''}>${esc(Store.lessonLabel(l.id))} · ${esc(l.title)}</option>`).join('')}</select></label>
       <section>${heading('Сегодня','Цель дня','<strong>'+stats.today.answers+' / '+stats.dailyGoal+'</strong>')}${meter(stats.dailyPct,'Цель дня')}</section>
-      <div class="sl-grid">${['daily','words','grammar','reading','writing','test'].map(tile).join('')}</div>
+      <div class="sl-grid">${['words','grammar','reading','writing','test'].map(tile).join('')}</div>
       ${heading('Без фильтра урока','По всей программе')}
-      <div class="sl-grid">${['review','mistakes'].map(tile).join('')}</div>
+      <div class="sl-grid"><button class="sl-tile" data-action="start-session" data-mode="digits"><b>Числа</b><p>Числа, даты и цены</p></button>${tile('mistakes')}</div>
       <details class="sl-fold"><summary>Когда вернутся задания?</summary><p>После верного ответа интервал растёт от 1 до 60 дней. После ошибки карточка вернётся через 10 минут. Дополнительное закрепление не меняет расписание.</p></details>
       ${link('learn/select','Изменить список пройденных уроков')}</div>`;
   }
@@ -378,7 +380,7 @@
       ${stats.mistakes.map(m=>`<article class="sl-review"><div><b>${esc(m.short||'Повторение')}</b><span>${esc(m.label)}</span>${m.kbPath?link('kb/'+esc(m.kbPath),'Разобрать тему'):''}</div><small>× ${m.wrong||1}</small></article>`).join('')}`:'<p>Здесь пока пусто. Если задание вызовет трудности, к нему можно будет вернуться.</p>'}</section>
       <section class="sl-panel">${heading('Что уже знакомо','Словарь и правила')}
       ${facts([['Знаю слов',v.known],['Учу',v.learning],['Новых',v.fresh??v.new]])}
-      <details class="sl-fold"><summary>Слова по темам</summary>${stats.topics.map(t=>`<a class="sl-review" href="#/kb/lexicon/${t.id}"><div>${esc(t.title)}<small>${t.eligible?t.known+' из '+t.eligible+' в памяти':'Вне текущей программы'}</small></div>${meter(t.eligible?t.known*100/t.eligible:0,t.title)}</a>`).join('')}</details>
+      <details class="sl-fold"><summary>Как считается статистика на главной?</summary><p>Слова — разные слова с верным ответом. Фразы — разные открытки за задание дня. Серия — дни занятий подряд.</p></details><details class="sl-fold"><summary>Слова по темам</summary>${stats.topics.map(t=>`<a class="sl-review" href="#/kb/lexicon/${t.id}"><div>${esc(t.title)}<small>${t.eligible?t.known+' из '+t.eligible+' в памяти':'Вне текущей программы'}</small></div>${meter(t.eligible?t.known*100/t.eligible:0,t.title)}</a>`).join('')}</details>
       ${rules('grammar','Грамматика')}${rules('reading','Чтение')}
       <details class="sl-fold"><summary>Слушаем · ${stats.listening.doneLevels} / ${stats.listening.totalLevels}</summary>${stats.listening.sections.map(s=>link('listening/'+s.id,esc(s.title)+' · '+s.doneLevels+' / '+s.totalLevels)).join('')}</details></section>
       <section class="sl-panel">${heading('Продолжение','Что дальше')}${link('learn','Мой курс · '+stats.coveredCount+' из '+stats.totalLessons)}${link('settings','Цель, тема и данные')}${link('rewards','Награды и наставники')}${link('kb/home','Обзор и помощь')}</section></div>`;
@@ -748,7 +750,6 @@
     if (!session) {
       let msg = "Для этого режима пока нет материала.";
       if (!Store.coveredSet().size) msg = "Сначала отметьте хотя бы один урок пройденным в курсе (Справочник → Курс по урокам).";
-      else if (mode === "review") msg = "В пройденных уроках пока нет грамматики для разминки.";
       else if (mode === "mistakes") msg = "Ошибок пока нет — отличная работа!";
       else if (opts.lessonId && !Store.isCovered(opts.lessonId)) msg = "Этот урок ещё не отмечен как пройденный.";
       else if (mode === "reading") msg = "В пройденных уроках пока нет правил чтения.";
@@ -777,7 +778,7 @@
     if (!s || s.finishedAt) return;
     s.finishedAt = Date.now();
     Store.incrementSessions();
-    KO.Mist.reward();
+    if(s.answers.length) KO.Mist.reward(s.answers.length===s.questions.length&&s.answers.every(a=>a.correct));
     stopTimer();
     UI.stopAudio();
     render({ sessionScroll: "top" });
@@ -1109,6 +1110,11 @@
       toggleLesson(el.dataset.lessonId);
       return;
     }
+    if (action === "mist-back") {
+      const path=location.hash.slice(2);
+      location.hash=trail.at(-1)?.hash || (path.startsWith('kb/')&&path!=='kb/home'?'#/kb/home':path.startsWith('step/')||path.startsWith('learn/')?'#/learn':path.startsWith('listening/')?'#/listening':'#/home');
+      return;
+    }
     if (action === "start-session") {
       e.preventDefault();
       const opts = {};
@@ -1235,7 +1241,6 @@
     }
     if (e.target.id === "trainer-lesson-select") {
       state.trainerLesson = e.target.value;
-      state.mistTrainerExpanded = true;
       render({ preserveScroll: true });
       return;
     }
@@ -1308,12 +1313,28 @@
     render({ preserveScroll: true });
   });
 
+  const trail=[];
+  let previous=window.location.hash||'#/home';
   window.addEventListener("hashchange", () => {
+    const hash=window.location.hash||'#/home';
+    const restore=trail.at(-1)?.hash===hash?trail.pop():null;
+    const folds=()=>Array.from(document.querySelectorAll('#content details'));
+    if(hash==='#/home')trail.length=0;
+    else if(!restore&&hash!==previous){
+      trail.push({hash:previous,y:window.scrollY||0,folds:folds().map(d=>d.open),tree:document.querySelector('.kb-tree__body')?.scrollTop});
+      if(trail.length>80)trail.shift();
+    }
+    previous=hash;
     applyRoute();
     if (state.session) return;
     UI.stopAudio();
     render();
-    window.scrollTo(0, 0);
+    if(restore){
+      folds().forEach((d,i)=>{if(i<restore.folds.length)d.open=restore.folds[i]});
+      const tree=document.querySelector('.kb-tree__body');
+      if(tree)tree.scrollTop=restore.tree||0;
+    }
+    window.scrollTo(0,restore?.y||0);
   });
 
   // ── Старт ────────────────────────────────────────────────────────────────

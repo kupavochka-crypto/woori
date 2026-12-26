@@ -111,3 +111,30 @@ html.aurora-app body button.sl-audio:is(:hover,:focus-visible,.is-playing){backg
 .sl-toast[role=alert]>svg{color:var(--sl-danger)}
 .sl-lookup{font:inherit;font-weight:650;border:0;color:var(--tone);background:none;cursor:pointer;padding:6px 0;text-align:left}
 .sl-lookup:focus-visible,.sl-lookup:hover{text-decoration:underline}
+
+/* Mist · navigation and photocards */
+.wc-brand,.wc-tabs,.wc-prize{display:flex;align-items:center;gap:8px}
+.wc-tabs{flex-wrap:wrap}
+.wc-back{display:grid;place-items:center;background:var(--tint);color:var(--tone);border:0;width:40px;height:40px;border-radius:14px;cursor:pointer}
+.wc-back svg{transform:rotate(180deg)}
+.wc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(126px,45%),1fr));gap:clamp(8px,2vw,16px)}
+.wc-card{font:inherit;text-align:left;display:grid;gap:5px;align-content:start;min-width:0;background:var(--wash);color:var(--ink);border:1px solid var(--edge);padding:7px;border-radius:16px}
+.wc-card:is(button){cursor:pointer}
+.wc-card:is(button):hover{border-color:var(--tone)}
+.wc-card img,.wc-card>div{display:grid;place-items:center;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;border-radius:11px;background:linear-gradient(140deg,var(--tint),var(--wash),var(--tint));color:var(--tone)}
+.wc-card b,.wc-card small{padding-inline:3px;font-size:13px;overflow-wrap:anywhere}
+.wc-card small,.wc-card.locked{color:var(--muted)}
+.wc-card.rank1{border-color:#a28bda;background:linear-gradient(145deg,#ae91ff32,var(--sheet),#77d6ff30)}
+.wc-card.rank2{border-color:#ce995c;background:linear-gradient(135deg,#ffc37550,var(--sheet),#f190bf40)}
+.wc-prize{margin:12px auto;padding:9px 14px;border:1px solid var(--edge);border-radius:15px;background:var(--tint);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.wc-prize img{width:50px;height:64px;object-fit:cover;border-radius:9px}
+.wc-full{display:block;width:100%;max-height:58dvh;object-fit:contain}
+.m-members .m-member small{display:block;font-size:12px;color:var(--muted)}
+.wc-tabs button.sl-primary:hover{background:var(--tone);color:var(--sheet)}
+
+.sl-dialog:has(.wc-preview){width:min(528px,100%);max-height:96dvh}
+.sl-dialog:has(.wc-preview) .sl-body{padding:0 12px;min-height:0;overflow-y:auto}
+.sl-dialog .mist.wc-preview{display:block;min-height:0;background:none;margin:0;padding:0}
+.mist.wc-preview .sj-grid{display:block;width:100%;margin:0;padding:0}
+.mist.wc-preview .sj-hero{margin:0}
+.sl-dialog:has(.wc-preview) .sl-actions small{flex:1 1 155px;color:var(--muted)}

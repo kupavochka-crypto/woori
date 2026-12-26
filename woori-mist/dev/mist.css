@@ -97,14 +97,14 @@ a.m-track:hover{border-color:var(--tone)}
 @media(min-width:901px){.m-categories{display:grid;grid-template-columns:1fr 1fr;gap:12px}.m-categories .m-track{margin:0;min-height:112px}}
 @media(max-width:480px){.m-track{padding:12px;gap:8px}.m-track .m-disc{width:34px;height:36px}.m-play{padding:10px 12px}.m-feature{padding:16px}.m-wave{width:30%}.m-track .m-play svg{display:none}.m-listen h1{font-size:24px}}
 /* Seoul · shared light and mentor palette */
-body[data-mentor]{--light:#e0eaf8;--hue:#5059b8}
-body[data-mentor=jimin]{--light:#eee4fa;--hue:#7651af}
-body[data-mentor=rm]{--light:#e3e3fb;--hue:#5952bf}
-body[data-mentor=jin]{--light:#f8e6ee;--hue:#90507c}
-body[data-mentor=v]{--light:#d9ecec;--hue:#246b75}
-body[data-mentor=suga]{--light:#e1e6f0;--hue:#4d5885}
-body[data-mentor=jhope]{--light:#faeade;--hue:#985137}
-html.aurora-app:not([data-color-theme=dark]) body[data-mentor]{--tone:var(--hue);--tint:var(--light)}
+:is(body,.wc-preview)[data-mentor]{--light:#e0eaf8;--hue:#5059b8}
+:is(body,.wc-preview)[data-mentor=jimin]{--light:#eee4fa;--hue:#7651af}
+:is(body,.wc-preview)[data-mentor=rm]{--light:#e3e3fb;--hue:#5952bf}
+:is(body,.wc-preview)[data-mentor=jin]{--light:#f8e6ee;--hue:#90507c}
+:is(body,.wc-preview)[data-mentor=v]{--light:#d9ecec;--hue:#246b75}
+:is(body,.wc-preview)[data-mentor=suga]{--light:#e1e6f0;--hue:#4d5885}
+:is(body,.wc-preview)[data-mentor=jhope]{--light:#faeade;--hue:#985137}
+html.aurora-app:not([data-color-theme=dark]) :is(body,.wc-preview)[data-mentor]{--tone:var(--hue);--tint:var(--light)}
 html.aurora-app .woori-app.mist{background:radial-gradient(ellipse at 10% 12%,var(--tint),transparent 72%),var(--mist)!important;background-attachment:fixed!important}
 .mist .m-header,.mist .m-header nav,.mist .m-box,.mist .m-more,.mist .m-track{background:color-mix(in srgb,var(--sheet) 79%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .mist .m-header{z-index:60}.mist .m-header nav{background:transparent;backdrop-filter:none}
@@ -306,7 +306,7 @@ html.aurora-app body .mist .goal-ring__center b{color:var(--tone)!important}
 .mist .sl-people .m-photo{width:65px;height:65px}
 html[data-color-theme=dark] .m-photo[data-sheet=three]{--portrait:url('../mentors-night.webp')}
 html[data-color-theme=dark] .m-photo[data-sheet=four]{--portrait:url('../mentors-four-night.webp')}
-html[data-color-theme=dark] body[data-mentor]{
+html[data-color-theme=dark] :is(body,.wc-preview)[data-mentor]{
   --moon:color-mix(in srgb,var(--light) 68%,var(--hue));
   --tint:color-mix(in srgb,var(--hue) 27%,var(--sheet));
 }
@@ -340,14 +340,14 @@ html[data-color-theme=dark] .m-header .m-brand .m-mark{
 /* Position the rail against the portrait, even when the desktop column is narrow. */
 .sj-grid>div:first-child{container-type:inline-size}
 .sj-hero{--rail:start;--drop:18cqw;--veil:90deg}
-[data-mentor=jungkook] .sj-hero{--drop:19cqw}
-[data-mentor=jimin] .sj-hero{--rail:end;--veil:270deg;--drop:20cqw}
-[data-mentor=rm] .sj-hero{--drop:23cqw}
-[data-mentor=jin] .sj-hero{--drop:15cqw}
-[data-mentor=suga] .sj-hero{--drop:16cqw}
-html[data-color-theme=dark] [data-mentor=suga] .sj-hero{--rail:end;--veil:270deg;--drop:17cqw}
-[data-mentor=jhope] .sj-hero{--drop:18cqw}
-[data-mentor=v] .sj-hero{--drop:14cqw}
+.sj-grid>[data-mentor=jungkook] .sj-hero,[data-mentor=jungkook]>.sj-grid .sj-hero,body[data-mentor=jungkook] #content .sj-hero{--drop:19cqw}
+.sj-grid>[data-mentor=jimin] .sj-hero,[data-mentor=jimin]>.sj-grid .sj-hero,body[data-mentor=jimin] #content .sj-hero{--rail:end;--veil:270deg;--drop:20cqw}
+.sj-grid>[data-mentor=rm] .sj-hero,[data-mentor=rm]>.sj-grid .sj-hero,body[data-mentor=rm] #content .sj-hero{--drop:23cqw}
+.sj-grid>[data-mentor=jin] .sj-hero,[data-mentor=jin]>.sj-grid .sj-hero,body[data-mentor=jin] #content .sj-hero{--drop:15cqw}
+.sj-grid>[data-mentor=suga] .sj-hero,[data-mentor=suga]>.sj-grid .sj-hero,body[data-mentor=suga] #content .sj-hero{--drop:16cqw}
+html[data-color-theme=dark] .sj-grid>[data-mentor=suga] .sj-hero,html[data-color-theme=dark] [data-mentor=suga]>.sj-grid .sj-hero,html[data-color-theme=dark] body[data-mentor=suga] #content .sj-hero{--rail:end;--veil:270deg;--drop:17cqw}
+.sj-grid>[data-mentor=jhope] .sj-hero,[data-mentor=jhope]>.sj-grid .sj-hero,body[data-mentor=jhope] #content .sj-hero{--drop:18cqw}
+.sj-grid>[data-mentor=v] .sj-hero,[data-mentor=v]>.sj-grid .sj-hero,body[data-mentor=v] #content .sj-hero{--drop:14cqw}
 .mist .sj-grid .sj-hero{padding:4cqw;min-height:max(490px,calc(93cqw + 167px))}
 .mist .sj-grid .sj-hero .sj-art[data-sheet]{
   height:116cqw;--top:0%;pointer-events:none;

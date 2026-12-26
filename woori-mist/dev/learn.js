@@ -2,9 +2,9 @@
 (() => {
   const d=KO_DATA,S=KO.Store,U=KO.UI,{esc,icon}=U;
   const key='mist.path.v1',members=d.woori.profiles;
-  const fresh=()=>({mode:'',mentor:'jungkook',gifs:'streak',bookmarks:[],done:[],known:[],stars:[],album:[],current:''});
+  const fresh=()=>({mode:'',mentor:'rm',unlocked:[],collection:[],hearts:[],gifs:'streak',bookmarks:[],done:[],known:[],stars:[],album:[],current:''});
   let p=fresh(),redraw,question;
-  try { Object.assign(p,JSON.parse(localStorage.getItem(key))||{}); }catch{}
+  try { const stored=JSON.parse(localStorage.getItem(key));if(stored)Object.assign(p,stored); }catch{}
   const save=()=>{try{localStorage.setItem(key,JSON.stringify(p))}catch{U.toast('Не удалось сохранить маршрут на устройстве','info')}};
   const link=(href,label,cls='m-line')=>`<a class="${cls}" href="#/${href}">${label}</a>`;
   const button=(act,label,cls='m-line')=>`<button type="button" class="${cls}" data-mist="${act}">${label}</button>`;
@@ -151,7 +151,7 @@
   }
   function shell(route,content,stats){
     const active=['learn','kb','step','saved'].includes(route)?'learn':route==='rewards'?'progress':route;
-    return `<div class="woori-app mist"><header class="m-header">${link('home',mark+' Woori','m-brand')}<nav>${nav.map(([r,title,i])=>`<a href="#/${r}" ${active===r?'aria-current="page"':''}>${r==='trainer'?mark:icon(i,20)}${title}</a>`).join('')}</nav><a href="#/profile" aria-label="Выбрать наставника" title="Выбрать наставника">${portrait()}</a></header><main id="content" class="w-main w-main--wide">${content}</main></div>`;
+    return `<div class="woori-app mist"><header class="m-header"><div class="wc-brand">${route==='home'?'':'<button class="wc-back" aria-label="Назад" data-action="mist-back">'+icon('chevronRight',18)+'</button>'}${link('home',mark+' Woori','m-brand')}</div><nav>${nav.map(([r,title,i])=>`<a href="#/${r}" ${active===r?'aria-current="page"':''}>${r==='trainer'?mark:icon(i,20)}${title}</a>`).join('')}</nav><a href="#/profile" aria-label="Выбрать наставника" title="Выбрать наставника">${portrait()}</a></header><main id="content" class="w-main w-main--wide">${content}</main></div>`;
   }
   const tabs=active=>'<div class="m-tabs">'+[['learn','Мой маршрут'],['kb/home','Все темы'],['saved','Избранное']].map(([r,n])=>link(r,n,r===active?'on':'')).join('')+'</div>';
   function modes(){
@@ -209,13 +209,18 @@
       <div class="sj-filters">${filters.map(t=>`<button data-mist="filter/${t}" aria-pressed="${t===filter}">${t}</button>`).join('')}</div>
       ${tiles||'<p>Нажми на закладку в углу открытки, чтобы сохранить фразу.</p>'}`;
   }
-  function home(stats){
-    const g=next(),m=KO.Woori.mentorInfo(),num=new Set([0,1,...Object.values(S.journey())]).size;
-    return `<div class="sj-grid"><div><section class="sj-hero">${portrait(member(),'sj-art')}
-      <div class="sj-row"><a class="sj-change" href="#/profile">${member().artistName} · Сменить наставника ${icon("chevronRight",14)}</a><a class="sj-change" aria-label="Настройки" href="#/settings">${icon("settings",16)} Настройки</a></div>
-      <div class="sj-stats">${[['Слова',stats.vocab.known],['Фразы',num],['Серия',stats.streak+' '+U.plural(stats.streak,['день','дня','дней'])]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+  function hero(stats,person=member(),preview=false){
+    const m=KO.Woori.mentorInfo(),num=new Set(Object.values(S.journey())).size;
+    return `<section class="sj-hero">${portrait(person,'sj-art')}
+      <div class="sj-row"><a class="sj-change" href="#/profile">${preview||p.unlocked.length?person.artistName+' · Сменить наставника':'Выбрать наставника'} ${icon("chevronRight",14)}</a><a class="sj-change" aria-label="Настройки" href="#/settings">${icon("settings",16)} Настройки</a></div>
+      <div class="sj-stats">${[['Слова',stats.wordsRecalled],['Фразы',num],['Серия',stats.streak+' '+U.plural(stats.streak,['день','дня','дней'])]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
       <div class="sj-base"><small>Глава 01　·　Сеул</small><h1>С каждым словом<br>Сеул <em>чуть ближе.</em></h1>
-      <div class="sj-meter"><div style="width:${m.pct}%"></div></div><div class="sj-row"><span>Уровень ${m.level}</span><span>${m.xp} ${m.next?'/ '+m.next.threshold:''} HP</span></div></div></section>
+      <div class="sj-meter"><div style="width:${m.pct}%"></div></div><div class="sj-row"><span>Уровень ${m.level}</span><span>${m.xp} ${m.next?'/ '+m.next.threshold:''} HP</span></div></div></section>`;
+  }
+  function home(stats){
+    const g=next();
+    return `<div class="sj-grid"><div>${hero(stats)}
+      ${capacity()>p.unlocked.length?link('profile',p.unlocked.length?'Выбери ещё одного наставника →':'Выбери первого наставника бесплатно →','m-line'):''}
       ${p.mode?`<section class="sj-task"><div class="sj-row"><small>Сегодня · ${stats.today.answers} из ${stats.dailyGoal}</small><small>${all.filter(completed).length} / ${all.length} шагов</small></div>
       ${link(g?'step/'+g.id:'trainer',(g?'Продолжить · '+esc(g.title):'Повторим вместе')+' →','m-text')}
       <div class="sj-links">${link('kb/home','Все темы')}${link('listening/dialogues','Диалоги')}</div></section>`:modes()}</div>
@@ -249,7 +254,7 @@
     g_time_e:/요일에|내일/
   };
   const coreExample=e=>!checks[e.grammarId]||checks[e.grammarId].test(e.audioText);
-  function test(g){
+  function test(g,avoidLast=false){
     if(g.cards){
       const text=g.choices[g.right],word=d.vocab.find(w=>w.ko===text),options=U.shuffle(g.choices.slice());
       return {prompt:g.q,options,answerIndex:options.indexOf(text),explanation:g.why,
@@ -257,7 +262,8 @@
     }
     if(g.rule)return KO.Trainer.makeReadingQuestion(g,Math.floor(Math.random()*g.examples.length),'read_choice',{});
     const options=d.grammarExercises.filter(e=>e.grammarId===g.id && e.options && coreExample(e));
-    const q=KO.Trainer.makeGrammarQuestion(KO.rotation.order(options)[0],{});
+    const last=avoidLast&&S.getItem(S.itemKey('grammar',g.id))?.lastExerciseId;
+    const q=KO.Trainer.makeGrammarQuestion(KO.rotation.order(options.length>1?options.filter(e=>e.id!==last):options)[0],{});
     if(g.id==='g_greetings'){
       // Keep the first check within the four phrases explicitly taught above.
       const answer=q.options[q.answerIndex],normalize=t=>t.replace(/^네,\s*/,'').replace(/[.!?]/g,'');
@@ -310,6 +316,7 @@
       if(q.exerciseId)KO.rotation.remember(S.maps.exerciseMap[q.exerciseId]);
       if(q.itemKey&&(S.isDue(q.itemKey)||S.isNew(q.itemKey)))S.recordItem(q.itemKey,correct);
     }
+    if(correct&&q.itemKey?.startsWith('vocab:'))S.rememberItem(q.itemKey,{recalled:true});
     q.attempted=true;el.disabled=true;el.classList.add(correct?'yes':'no');
     if(!correct){
       box.innerHTML=`<p>${mark} Попробуем ещё раз. ${esc(q.explanation)} ${sound(q.options[q.answerIndex],q.audio)}</p>`;
@@ -326,7 +333,7 @@
     box.scrollIntoView({block:'nearest'});
   }
   function profile(){
-    return `<div class="m-grid m-profile"><div class="m-box"><small>우리 · Профиль</small><h2>Кто будет рядом?</h2><p>Выбери наставника для главной и аватара. Уровень на выбор не влияет.</p><div class="m-members">${members.map(m=>button('member/'+m.id,portrait(m)+'<span>'+m.artistName+'</span><small>'+(m.id===p.mentor?'Выбран':'')+'</small>','m-member '+(m.id===p.mentor?'on':''))).join('')}</div>
+    return `<div class="m-grid m-profile"><div class="m-box"><small>우리 · Профиль</small><h2>Кто будет рядом?</h2>${mentorPanel()}
     <h3>Реакции BTS в практике</h3>${[['streak','Каждые 3 верных подряд'],['all','За каждый верный ответ'],['off','Без GIF']].map(([id,t])=>button('gif/'+id,t+(id===p.gifs?' ✓':''))).join('')}${link('settings','Настройки · тема и цель дня →','m-text')}</div>${modes()}</div>`;
   }
   function page(r,stats){
@@ -347,10 +354,83 @@
     let streak=0;for(const a of [...s.answers].reverse()){if(!a.correct)break;streak++}
     return streak&&enabled()&&(p.gifs==='all'||streak%3===0)?gif():streak?mark:'';
   }
-  function reward(){
-    const name=d.woori.victoryGifNames[p.album.length];
-    if(name){p.album.push({name,date:S.localDateKey()});save()}
+  const photos=members.flatMap((m,i)=>Array.from({length:7},(_,j)=>({
+    id:m.id+'-'+(j+1),person:m,number:j+1,rank:j<4?0:j<6?1:2,
+    src:'assets/woori/portraits/'+m.imageName+(j?'_0'+(j+1):'')+'.png'
+  })));
+  const ranks=['Обычная','Редкая','Особая'];
+  let albumTab='all', latest=null;
+  function capacity(){return Math.min(7,1+Math.floor(S.wooriState().xp/200))}
+  function mentorPanel(){
+    const remaining=capacity()-p.unlocked.length;
+    return `<p>${!p.unlocked.length?'Выбери первого наставника бесплатно.':remaining>0?'Можно открыть ещё '+remaining+'. Выбирай любого!':capacity()===7?'Все семеро рядом.':'До нового выбора ещё '+(200*capacity()-S.wooriState().xp)+' HP.'} Нажми на портрет для предпросмотра. Менять открытых наставников можно свободно.</p>
+    <div class="m-members">${members.map(m=>{
+      const open=p.unlocked.includes(m.id),active=open&&p.mentor===m.id;
+      const status=active?'Выбран':open?'Доступен':remaining>0?'Можно открыть':'Посмотреть';
+      return button('member/'+m.id,portrait(m)+'<span>'+m.artistName+'</span><small>'+status+'</small>','m-member '+(active?'on':''));
+    }).join('')}</div>`;
   }
+  function choose(id){
+    const m=members.find(x=>x.id===id);if(!m)return;
+    const open=p.unlocked.includes(id),can=p.unlocked.length<capacity(),active=open&&p.mentor===id;
+    const hint=open?'':!can?'Следующий выбор на отметке '+(capacity()*200)+' HP.':!p.unlocked.length?'Первый выбор бесплатный.':'HP сохранятся. Новый выбор каждые 200 HP.';
+    U.openModal({title:m.artistName,kicker:'Как на главной',
+      body:`<div class="mist wc-preview" data-mentor="${id}"><div class="sj-grid" inert><div>${hero(S.stats(),m,true)}</div></div></div>`,
+      footer:(hint?'<small>'+hint+'</small>':'')+(active||(!open&&!can)?'<button data-dismiss class="sl-button">'+(active?'Уже выбран':'Закрыть')+'</button>':button((open?'switch/':'unlock/')+id,open?'Выбрать':!p.unlocked.length?'Начать вместе':'Открыть и выбрать','sl-button sl-primary'))});
+  }
+  function grant(rank,why){
+    const pool=photos.filter(f=>!p.collection.some(a=>a.id===f.id));
+    if(!pool.length)return;
+    const target=[rank,0,1,2].find(r=>pool.some(f=>f.rank===r));
+    const choices=pool.filter(f=>f.rank===target);
+    const card=choices[Math.floor(Math.random()*choices.length)];
+    p.collection.push({id:card.id,date:S.localDateKey(),why});
+    save();return card;
+  }
+  function reward(perfect=false){
+    latest=grant(perfect?1:0,perfect?'Без ошибок':'Завершённое занятие');
+  }
+  function prize(){
+    if(!latest)return '';
+    return button('photo/'+latest.id,'<img alt="" src="'+latest.src+'"><span>Новая карточка · '+ranks[latest.rank]+'<br>'+latest.person.artistName+' № '+latest.number+'</span>','wc-prize');
+  }
+  function showPhoto(id){
+    const f=photos.find(x=>x.id===id),entry=p.collection.find(a=>a.id===id);
+    if(!f||!entry)return;
+    U.openModal({title:f.person.artistName+' · '+f.number+'/7',kicker:ranks[f.rank]+' · '+esc(entry.date),
+      body:'<img class="wc-full" src="'+f.src+'" alt="'+f.person.artistName+'"><p>'+esc(entry.why)+'</p>',
+      footer:button('heart/'+id,p.hearts.includes(id)?'★ В избранном':'☆ В избранное','sl-button')});
+  }
+  function album(){
+    const owned=new Set(p.collection.map(x=>x.id));
+    const tabs=[['all','Все'],['stars','★ Избранное'],...members.map(m=>[m.id,m.artistName])];
+    const visible=photos.filter(f=>albumTab==='all'||albumTab===f.person.id||albumTab==='stars'&&p.hearts.includes(f.id));
+    const tiles=visible.map(f=>{
+      const title=f.person.artistName+' · '+f.number;
+      return owned.has(f.id)?button('photo/'+f.id,`<img loading="lazy" src="${f.src}" alt="${title}"><b>${title}</b><small>${p.hearts.includes(f.id)?'★ ':''}${ranks[f.rank]}</small>`,'wc-card rank'+f.rank):`<div class="wc-card locked"><div>${icon('lock',18)}</div><b>${title}</b><small>${ranks[f.rank]}</small></div>`;
+    }).join('');
+    return `<section class="m-box m-album-panel"><h1>Мой альбом</h1>
+      <p>${owned.size} / 49 · Без повторов</p>${KO.Seoul.meter(owned.size/49*100,'Коллекция')}
+      <details class="sl-fold"><summary>Как получить карточки?</summary><p>Заверши тренировку или аудирование — получишь обычную карточку. За занятие без ошибок выдаётся редкая. Задание дня приносит обычную, каждый седьмой день серии — особую. Когда категория собрана, выпадет карточка другой редкости. Наставники и коллекция открываются независимо.</p></details>
+      <div class="wc-tabs">${tabs.map(([k,t])=>button('album/'+k,t,'sl-button '+(albumTab===k?'sl-primary':''))).join('')}</div>
+      <p>Открыто ${visible.filter(f=>owned.has(f.id)).length} из ${visible.length}</p>
+      <div class="wc-cards">${tiles||'<p>Открой карточку и нажми ☆.</p>'}</div>
+      ${p.album.length?'<details class="sl-fold"><summary>Мои прежние реакции · '+p.album.length+'</summary><div class="sl-photos">'+p.album.map(a=>'<div>'+(enabled()?'<img loading="lazy" src="assets/woori/gifs/'+esc(a.name)+'.gif" alt="BTS">':mark)+'<small>'+esc(a.date)+'</small></div>').join('')+'</div></details>':''}</section>`;
+  }
+
+
+  function hydrate(data){
+    const legacy=data&&!Array.isArray(data.unlocked);
+    const valid=id=>members.some(m=>m.id===id);
+    p.unlocked=[...new Set((legacy?[data.mentor]:data?.unlocked||[]).filter(valid))].slice(0,capacity());
+    if(!p.unlocked.includes(p.mentor))p.mentor=p.unlocked[0]||'rm';
+    const old=legacy?photos.filter(f=>f.person.threshold<=S.wooriState().xp).map(f=>({id:f.id,date:'',why:'Из прежней галереи'})):[];
+    const seen=new Set();
+    p.collection=(Array.isArray(data?.collection)?data.collection:old).filter(a=>a&&photos.some(f=>f.id===a.id)&&!seen.has(a.id)&&seen.add(a.id)).map(a=>({id:a.id,date:String(a.date||''),why:String(a.why||'')}));
+    p.hearts=Array.isArray(data?.hearts)?data.hearts.filter(id=>seen.has(id)):[];
+    latest=null;albumTab='all';
+  }
+  try{const data=JSON.parse(localStorage.getItem(key));hydrate(data);if(data&&!data.unlocked)save()}catch{p=fresh()}
   function decorate(state,content,stats){
     const r=state.route;
     if(r==='kb'){
@@ -359,22 +439,14 @@
       return tabs('kb/home')+content.replace(/(<nav class="kb-breadcrumbs"[\s\S]*?<\/nav>)/,(_,crumbs)=>'<div class="m-kb-toolbar">'+crumbs+star+'</div>');
     }
     if(r==='settings')return '<div class="m-settings-shell">'+link('profile','← Наставник и реакции BTS','m-text')+content+'</div>';
-    if(r==='progress')return '<div class="m-shortcuts">'+link('rewards',icon('award',18)+'<span>Мой альбом <small>'+p.album.length+' карточек</small></span>'+icon('chevronRight',16),'m-shortcut')+link('profile',icon('user',18)+'<span>Мой профиль <small>Наставник и обучение</small></span>'+icon('chevronRight',16),'m-shortcut')+'</div>'+content.replace('>Прогресс<','>Мой путь<');
+    if(r==='progress')return '<div class="m-shortcuts">'+link('rewards',icon('award',18)+'<span>Мой альбом <small>'+p.collection.length+' / 49</small></span>'+icon('chevronRight',16),'m-shortcut')+link('profile',icon('user',18)+'<span>Мой профиль <small>Наставник и обучение</small></span>'+icon('chevronRight',16),'m-shortcut')+'</div>'+content.replace('>Прогресс<','>Мой путь<');
     if(r==='trainer'){
       const count=KO.Trainer.prepTopics().length;
-      const modes=[['prep','Всё и сразу',count+' '+U.plural(count,['тема','темы','тем'])+' грамматики · по заданию на каждую'],['lex','Слова','Вспомни перевод'],['rules','Грамматика','Подбери форму'],['digits','Числа','Числа, даты и цены'],['sounds','Чтение','Хангыль и произношение']];
-      return `<section class="m-step"><h1>Практика</h1><div class="m-practice">${modes.map(([id,title,sub])=>
-        id==='prep'&&!count?link('learn','Всё и сразу · пройди первую тему грамматики →'):
-        `<button class="m-line" data-action="start-session" data-mode="${id}"><b>${title}</b><small>${sub}</small>${icon('chevronRight',17)}</button>`).join('')}</div>
-        <div class="m-actions">${link('learn','Продолжить курс','m-cta')}${link('learn/select','Отметить знакомые уроки','m-text')}</div>
-        ${p.done.length?'<details class="m-box"><summary>Повторить шаг</summary>'+all.filter(g=>p.done.includes(g.id)).map(g=>link('step/'+g.id,esc(g.title))).join('')+'</details>':''}</section>`+
-        (S.coveredSet().size?'<details class="m-box m-extra" '+(state.mistTrainerExpanded?'open':'')+'><summary>Ещё тренажёры и выбор урока</summary><div class="m-extra-body">'+content.replace('<h1>Практика</h1>','<h2>По урокам</h2>')+'</div></details>':'');
+      return `<section class="m-step"><h1>Практика</h1>
+        ${count?'<button class="m-line" data-action="start-session" data-mode="prep"><b>Всё и сразу</b><small>' +count+' '+U.plural(count,['тема','темы','тем'])+' грамматики · по заданию на каждую</small></button>':link('learn','Всё и сразу · пройди первую тему грамматики →','m-line')}</section>`+content+
+        (p.done.length?'<details class="m-box"><summary>Повторить шаг</summary>'+all.filter(g=>p.done.includes(g.id)).map(g=>link('step/'+g.id,esc(g.title))).join('')+'</details>':'');
     }
-    if(r==='rewards'){
-      const total=d.woori.victoryGifNames.length;
-      return `<section class="m-box m-album-panel"><header class="m-page-head"><div><small>우리 · Коллекция</small><h1>Мой альбом</h1><p>После тренировки или аудирования открывается новая карточка.</p></div><strong>${p.album.length} / ${total}</strong></header>
-      <div class="m-course-meter"><span style="width:${100*p.album.length/total}%"></span></div><div class="m-album">${Array.from({length:total},(_,i)=>{const a=p.album[i];return a?`<div class="m-album-cell">${enabled()?`<img src="assets/woori/gifs/${esc(a.name)}.gif" alt="BTS">`:mark}<small>${esc(a.date)}</small></div>`:`<div class="m-album-cell is-locked" aria-label="Карточка ${i+1}, закрыта">${icon('lock',22)}<small>${String(i+1).padStart(2,'0')}</small></div>`}).join('')}</div></section>`+content;
-    }
+    if(r==='rewards')return album()+content;
     return content;
   }
   function layout(){
@@ -407,7 +479,10 @@
       if(action==='daily'){
         const {today,id,won}=daily();
         if(!won&&value===today+':'+id+':'+choice){
-          S.claimCard(today,id);filter='Все';hint='';
+          if(S.claimCard(today,id)){
+            const card=grant(S.stats().streak%7===0?2:0,'Задание дня');
+            if(card)U.toast('Открыта карточка · '+card.person.artistName+' № '+card.number,'success');
+          }filter='Все';hint='';
         }else if(!won)hint='Попробуй ещё раз. '+cards[id][6];
         redraw();return;
       }
@@ -431,7 +506,22 @@
         return;
       }
       if(action==='known'){const valueNow=!S.isCovered(value);S.setCovered(value,valueNow);sync(value,valueNow)}
-      if(action==='member')p.mentor=value;
+      if(action==='member')return choose(value);
+      if(action==='switch'&&p.unlocked.includes(value)){
+        p.mentor=value;U.closeModal();save();redraw();return;
+      }
+      if(action==='unlock'){
+        if(!members.some(m=>m.id===value)||p.unlocked.includes(value)||p.unlocked.length>=capacity())return;
+        p.unlocked.push(value);p.mentor=value;U.closeModal();save();redraw();
+        U.toast(member().artistName+' теперь с тобой!','success');return;
+      }
+      if(action==='album')albumTab=value;
+      if(action==='photo')return showPhoto(value);
+      if(action==='heart'){
+        if(!p.collection.some(a=>a.id===value))return;
+        p.hearts=p.hearts.includes(value)?p.hearts.filter(id=>id!==value):[...p.hearts,value];
+        save();U.closeModal();redraw();return;
+      }
       if(action==='gif')p.gifs=value;
       if(action==='star'){
         const id=location.hash.slice(5);
@@ -450,10 +540,10 @@
       bookmarks:keep(data.bookmarks,x=>Number.isInteger(x)&&x>=0&&x<cards.length),
       known:keep(data.known||covered,id=>covered.includes(id)),
       done:keep(data.done,validId),stars:keep(data.stars,x=>typeof x==='string'&&/^[a-z0-9_/-]+$/.test(x)&&(KO.KB.retired(x)||KO.KB.resolve(x))),
-      mentor:members.some(m=>m.id===data.mentor)?data.mentor:'jungkook',
+      mentor:members.some(m=>m.id===data.mentor)?data.mentor:'rm',unlocked:[],collection:[],hearts:[],
       gifs:['streak','all','off'].includes(data.gifs)?data.gifs:'streak',
       album:Array.isArray(data.album)?data.album.filter(x=>x&&d.woori.victoryGifNames.includes(x.name)&&typeof x.date==='string'):[]};
-    KO.rotation.clear();save();
+    hydrate(data);KO.rotation.clear();save();
   }
   // One Mist session header for every exercise mode and listening level.
   function sessionHeader({title,subtitle,count,progress,exitAction,exitLabel,timer=false}){
@@ -476,5 +566,5 @@
     footer.className='mist-session-footer';
     footer.append(actions);shell.append(footer);
   }
-  KO.Mist={portrait,celebrate:()=>enabled()?gif():mark,sessionHeader,mountSessionActions,coreExample,steps:()=>all.filter(g=>completed(g)||S.isCovered(g.lesson)),first,test,listen,restore,backup:()=>p,sync,init,page,shell,decorate,layout,reaction,reward,theory,extras:()=>p.mode==='teacher',reset(){filter="Все";hint="";p=fresh();save();KO.rotation.clear()}};
+  KO.Mist={prize,mentorPanel,member,capacity,portrait,celebrate:()=>enabled()?gif():mark,sessionHeader,mountSessionActions,coreExample,steps:()=>all.filter(g=>completed(g)||S.isCovered(g.lesson)),first,test,listen,restore,backup:()=>p,sync,init,page,shell,decorate,layout,reaction,reward,theory,extras:()=>p.mode==='teacher',reset(){latest=null;albumTab='all';filter="Все";hint="";p=fresh();save();KO.rotation.clear()}};
 })();

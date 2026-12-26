@@ -724,38 +724,18 @@
     }
   }
 
-  // Разминка: ровно по одному заданию на каждое пройденное правило грамматики.
-  function buildReviewQuestions() {
-    const points = shuffle(eligibleGrammar({})); // все пройденные темы, без фильтра урока
-    const questions = [];
-    for (const g of points) {
-      const exs = DATA.grammarExercises.filter((e) => e.grammarId === g.id);
-      if (!exs.length) continue;
-      const item = Store.getItem(Store.itemKey("grammar", g.id));
-      let candidates = exs.slice();
-      if (candidates.length > 1 && item && item.lastExerciseId) {
-        const withoutLast = candidates.filter((e) => e.id !== item.lastExerciseId);
-        if (withoutLast.length) candidates = withoutLast;
-      }
-      const ex = KO.rotation.order(candidates)[0];
-      const f = flagsForKey(Store.itemKey("grammar", g.id));
-      questions.push(makeGrammarQuestion(ex, f));
-    }
-    return questions;
-  }
-
   // The full practice covers only learned grammar rules, once per rule.
   function prepTopics(){
     const grammarIds = new Set(DATA.grammar.filter(g=>!g.optional).map(g=>g.id));
     return KO.Mist.steps().filter(g=>grammarIds.has(g.id));
   }
 
-  function guided(g){
+  function guided(g,avoidLast=false){
     if(g.words){
       const word=shuffle(g.words.slice())[0];
       return makeVocabQuestion(word,'choice_ko_ru',flagsForKey(Store.itemKey('vocab',word.id)));
     }
-    const q=KO.Mist.test(g);
+    const q=KO.Mist.test(g,avoidLast);
     if(!g.cards)return {...q,...flagsForKey(q.itemKey)};
     return {...q,kind:'guided',qtype:'choice',title:g.title,lessonId:g.lesson,kbPath:g.kbPath,
       answerText:q.options[q.answerIndex]};
@@ -775,7 +755,7 @@
   const quick={prep:'Всё и сразу',lex:'Слова',rules:'Грамматика',digits:'Числа',sounds:'Чтение'};
   function quickSet(mode){
     const steps=KO.Mist.steps();
-    if(mode==='prep')return prepTopics().map(g=>({...guided(g),topicKey:g.id}));
+    if(mode==='prep')return shuffle(prepTopics().slice()).map(g=>({...guided(g,true),topicKey:g.id}));
     if(mode==='digits')return numberSet();
     if(mode==='lex'){
       const words=eligibleWords();
@@ -785,10 +765,10 @@
     if(mode==='rules'){
       const rules=steps.filter(g=>g.pattern);
       if(!rules.length)return shuffle(DATA.grammarExercises.filter(e=>e.grammarId==='g_greetings'&&e.options&&/^(안녕하세요|안녕히 )/.test(e.audioText))).map(e=>makeGrammarQuestion(e,{}));
-      return shuffle(rules).slice(0,10).map(guided);
+      return shuffle(rules).slice(0,10).map(g=>guided(g));
     }
     const sounds=steps.filter(g=>g.rule||g.lesson==='intro');
-    return shuffle(sounds.length?sounds:KO.Mist.first.slice()).slice(0,10).map(guided);
+    return shuffle(sounds.length?sounds:KO.Mist.first.slice()).slice(0,10).map(g=>guided(g));
   }
 
   function buildSession(mode, opts = {}) {
@@ -824,11 +804,6 @@
       const topic = opts.topicId ? maps.topicMap[opts.topicId] : null;
       title = topic ? `Слова · ${topic.title}` : `Слова${lessonSuffix(opts)}`;
       subtitle = topic ? "Слова темы: выбор, аудирование, примеры и ввод" : "Выбор, аудирование, примеры и ввод — в случайном порядке";
-    } else if (mode === "review") {
-      questions = buildReviewQuestions();
-      const points = eligibleGrammar({});
-      title = "Разминка · вся грамматика";
-      subtitle = `По одному заданию на каждое пройденное правило (${points.length}) — освежить все темы`;
     } else if (mode === "grammar") {
       questions = buildGrammarQuestions(opts.grammarId ? 3 : 8, opts);
       const grammar = opts.grammarId ? maps.grammarMap[opts.grammarId] : null;
@@ -885,7 +860,6 @@
       isTest,
       isMistake,
       isDaily,
-      isReview: mode === "review",
       filter: {
         lessonId: opts.lessonId || null,
         topicId: opts.topicId || null,
@@ -936,7 +910,7 @@
         .slice(0, 4);
       extra = { lastExampleIndex: question.exampleIndex, lastQtype: question.qtype, recentExampleIndexes: recent };
     }
-    else if (question.kind === "vocab") extra = { lastQtype: question.qtype };
+    else if (question.kind === "vocab") extra = { lastQtype: question.qtype, ...(result.correct?{recalled:true}:{}) };
     if (question.srs && !session.updated.includes(question.itemKey)) {
       Store.recordItem(question.itemKey, result.correct, extra);
       session.updated.push(question.itemKey);
@@ -992,25 +966,11 @@
     const wStats = countState(words, (w) => Store.itemKey("vocab", w.id));
     const gStats = countState(grammar, (g) => Store.itemKey("grammar", g.id));
     const rStats = countState(reading, (r) => Store.itemKey("reading", r.id));
-    const reviewGrammar = eligibleGrammar({});
-    const reviewGStats = countState(reviewGrammar, (g) => Store.itemKey("grammar", g.id));
     const mistakes = Store.getMistakes().length;
     const covered = coveredSet();
     const lessonOk = !opts.lessonId || covered.has(opts.lessonId);
 
     const base = {
-      review: {
-        title: "Разминка",
-        ko: "준비 운동",
-        desc: "По одному заданию на каждое пройденное правило грамматики — быстро освежить все темы перед занятием.",
-        icon: "rotate",
-        accent: "green",
-        count: reviewGrammar.length,
-        due: reviewGStats.due,
-        fresh: reviewGStats.fresh,
-        ready: covered.size > 0 && reviewGrammar.length > 0,
-        note: reviewGrammar.length ? `${reviewGrammar.length} правил · все темы` : "Нет пройденной грамматики"
-      },
       words: {
         title: "Слова",
         ko: "단어",
@@ -1114,9 +1074,6 @@
     if (!info) return null;
 
     // Для теста/письма/грамматики уточним реальное число заданий при нехватке материала.
-    if (mode === "review") {
-      return { ...info, count: reviewGrammar.length };
-    }
     if (mode === "test") {
       return { ...info, count: TEST_TARGET };
     }
@@ -1148,7 +1105,6 @@
     recordAnswer,
     summarize,
     modeInfo,
-    buildReviewQuestions,
     makeVocabQuestion,
     makeGrammarQuestion,
     makeReadingQuestion,

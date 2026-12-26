@@ -62,26 +62,10 @@
     }
   }
 
-  function mentorInfo() {
-    const ps = profiles();
-    const xp = pf().xp || 0;
-    let idx = -1;
-    for (let i = 0; i < ps.length; i++) if (xp >= ps[i].threshold) idx = i;
-    const current = idx >= 0 ? ps[idx] : null;
-    const next = idx < ps.length - 1 ? ps[idx + 1] : null;
-    const base = current ? current.threshold : 0;
-    const target = next ? next.threshold : current ? current.threshold : 200;
-    const span = Math.max(1, target - base);
-    const pct = current && !next ? 100 : Math.max(0, Math.min(100, Math.round(((xp - base) / span) * 100)));
-    return {
-      xp,
-      level: idx + 1,
-      current,
-      next,
-      remaining: next ? Math.max(0, next.threshold - xp) : 0,
-      pct,
-      avatar: current || next || ps[0] || null
-    };
+  function mentorInfo(){
+    const xp=pf().xp||0,level=Math.min(7,1+Math.floor(xp/200));
+    const current=KO.Mist.member(),next=level<7?{threshold:level*200}:null;
+    return {xp,level,current,next,avatar:current,remaining:next?next.threshold-xp:0,pct:next?(xp%200)/2:100};
   }
 
   function currentLesson(stats) {
@@ -202,7 +186,7 @@
 
   function quickCard() {
     const items = [
-      { action: "start-session", mode: "review", icon: "rotate", ru: "Разминка", ko: "준비 운동" },
+      { action: "start-session", mode: "prep", icon: "rotate", ru: "Всё и сразу", ko: "문법" },
       { href: "#/trainer", icon: "practice", ru: "Тренажёр", ko: "연습" },
       { href: "#/listening", icon: "headphones", ru: "Аудио", ko: "듣기" },
       { href: "#/kb/lexicon/people", icon: "book", ru: "Слова", ko: "단어" },
@@ -368,18 +352,16 @@
 
   function rewardsPage(stats) {
     const {heading,meter,link}=KO.Seoul;
-    const m=mentorInfo(),people=profiles(),open=people.filter(p=>p.threshold<=m.xp);
+    const m=mentorInfo();
     const achievements=achievementList(stats);
     return `<div class="sl-page">
       <section class="sl-panel">${heading('Уровень '+m.level,'Коллекция наставников','<strong>'+m.xp+' HP</strong>')}
       ${meter(m.pct,'До следующего уровня')}
-      <p>${m.next?`Ещё ${m.remaining} HP до галереи ${esc(m.next.artistName)}.`:'Все галереи открыты.'} Наставника на главной можно выбрать на любом уровне.</p>
-      <div class="sl-people">${people.map(p=>`<div class="${p.id===m.current?.id?'sl-current':''}">${KO.Mist.portrait(p)}<b>${esc(p.artistName)}</b><small>${p.threshold} HP</small><span>${icon(p.threshold>m.xp?'lock':p.id===m.current?.id?'crown':'checkCircle',15)} ${p.threshold>m.xp?'Закрыто':p.id===m.current?.id?'Сейчас':'Открыто'}</span></div>`).join('')}</div>
+      <div class="m-profile">${KO.Mist.mentorPanel()}</div>
       ${link('profile','Сменить наставника')}</section>
       <section class="sl-panel">${heading('Мои цели','Достижения','<strong>'+achievements.filter(a=>a.earned).length+' / '+achievements.length+'</strong>')}
       <div class="sl-grid">${achievements.map(a=>`<article class="sl-tile"><small>${icon(a.earned?'checkCircle':a.icon,16)} ${a.earned?'Получено':Math.min(a.cur,a.target)+' / '+a.target}</small><b>${esc(a.title)}</b><p>${esc(a.description)}</p>${a.note?'<small>'+esc(a.note)+'</small>':''}${meter(100*Math.min(a.cur,a.target)/a.target,a.title)}</article>`).join('')}</div></section>
-      <section class="sl-panel">${heading('BTS','Галерея')}
-      ${open.length?open.map(p=>`<details class="sl-fold" ${p===open.at(-1)?'open':''}><summary>${esc(p.artistName)} <small>7 фото</small></summary><div class="sl-photos">${Array.from({length:7},(_,i)=>`<img loading="lazy" src="${esc(portraitOf(p,i+1))}" alt="${esc(p.artistName)} · ${i+1}">`).join('')}</div></details>`).join(''):'<p>Первая подборка фотографий откроется на отметке 200 HP.</p>'}
+      <section class="sl-panel">
       <details class="sl-fold"><summary>Реакции BTS</summary><div class="sl-photos w-gifs">${W.victoryGifNames.map(g=>`<img loading="lazy" alt="BTS" src="assets/woori/gifs/${esc(g)}.gif">`).join('')}</div>${link('profile','Настроить реакции')}</details></section></div>`;
   }
 
@@ -406,7 +388,7 @@
 
   function rewardHtml({kind='trainer'}={}) {
     const g=greeting();
-    return `<aside class="sl-praise">${KO.Mist.celebrate()}<div><b lang="ko">${esc(g.korean||'잘했어요!')}</b><p>${esc(g.russian||'Молодец!')}</p></div></aside>`;
+    return `${KO.Mist.prize()}<aside class="sl-praise">${KO.Mist.celebrate()}<div><b lang="ko">${esc(g.korean||'잘했어요!')}</b><p>${esc(g.russian||'Молодец!')}</p></div></aside>`;
   }
 
   function pageHead(eyebrow, title, lead, aside = "") {
