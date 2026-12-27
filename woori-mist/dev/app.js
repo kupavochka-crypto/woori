@@ -329,29 +329,40 @@
   // ── Тренажёр ─────────────────────────────────────────────────────────────
   function trainerHtml(stats) {
     const {heading,meter,link}=KO.Seoul;
-    const lessons=DATA.course.lessons.filter(l=>Store.isCovered(l.id));
+    const lessons=DATA.course.lessons.filter(l=>Store.isCovered(l.id)||KO.Mist.steps().some(g=>g.lesson===l.id));
     if(!lessons.some(l=>l.id===state.trainerLesson))state.trainerLesson='all';
     const filter=state.trainerLesson;
+    const formSets=[['new','Новые формы · просьба и прошлое'],['present','Настоящее время'],['past','Прошедшее время'],['respect','Уважительные формы'],['all','Все изученные формы'],['irregular','Неправильный глагол · 듣다']].filter(([id])=>Trainer.formIndices(id).length);
     function tile(mode){
       const global=mode==='mistakes';
       const lessonId=!global&&filter!=='all'?filter:'';
       const info=Trainer.modeInfo(mode,lessonId?{lessonId}:{});
       const quick=({words:'lex',grammar:'rules',reading:'sounds'})[mode];
-      if(!lessonId&&!info.ready&&quick)return `<button class="sl-tile" data-action="start-session" data-mode="${quick}"><b>${esc(info.title)}</b><p>${esc(info.desc)}</p><small>Быстрый старт</small></button>`;
+      const fallback=false,ready=info.ready;
       const hint=info.ready?[info.count+' '+plural(info.count,['задание','задания','заданий']),info.due?'к повторению '+info.due:'',info.fresh?'новых '+info.fresh:''].filter(Boolean).join(' · '):info.note||'Пока нет заданий';
-      return `<button class="sl-tile" data-action="start-session" data-mode="${mode}" ${lessonId?'data-lesson-id="'+lessonId+'"':''} ${info.ready?'':'disabled'}>
-        <small>${icon(info.ready?info.icon:'lock',17)} ${esc(info.ko)}</small>
-        <b>${esc(info.title)}</b><p>${esc(info.desc)}</p><small>${esc(hint)}</small></button>`;
+      return `<button type="button" class="sl-tile practice-tile" data-action="start-session" data-mode="${fallback||mode}" ${lessonId?'data-lesson-id="'+lessonId+'"':''} ${ready?'':'disabled'}>
+        <small class="practice-tile-icon">${icon(ready?info.icon:'lock',17)} ${esc(info.ko)}</small>
+        <b>${esc(info.title)}</b><p>${esc(info.desc)}</p><small class="practice-tile-foot">${esc(hint)}</small></button>`;
+
     }
-    return `<div class="sl-page">
-      <label class="sl-filter">Материал для тренировки<select id="trainer-lesson-select">
-      <option value="all">Все пройденные уроки</option>
-      ${lessons.map(l=>`<option value="${l.id}" ${filter===l.id?'selected':''}>${esc(Store.lessonLabel(l.id))} · ${esc(l.title)}</option>`).join('')}</select></label>
-      <section>${heading('Сегодня','Цель дня','<strong>'+stats.today.answers+' / '+stats.dailyGoal+'</strong>')}${meter(stats.dailyPct,'Цель дня')}</section>
-      <div class="sl-grid">${['words','grammar','reading','writing','test'].map(tile).join('')}</div>
-      ${heading('Без фильтра урока','По всей программе')}
-      <div class="sl-grid"><button class="sl-tile" data-action="start-session" data-mode="digits"><b>Числа</b><p>Числа, даты и цены</p></button>${tile('mistakes')}</div>
-      <details class="sl-fold"><summary>Когда вернутся задания?</summary><p>После верного ответа интервал растёт от 1 до 60 дней. После ошибки карточка вернётся через 10 минут. Дополнительное закрепление не меняет расписание.</p></details>
+    return `<div class="sl-page practice-content">
+      <section class="sl-panel practice-filter"><label class="sl-filter">Материал для тренировки<select id="trainer-lesson-select">
+      <option value="all">Все изученные темы</option>
+      ${lessons.map(l=>`<option value="${l.id}" ${filter===l.id?'selected':''}>${esc(Store.lessonLabel(l.id))} · ${esc(l.title)}</option>`).join('')}</select></label><p class="practice-tile-foot">Нет знакомых слов? ${link('learn','Открыть словарь урока в маршруте')}</p></section>
+      <section class="sl-panel practice-goal">${heading('Сегодня','Цель дня','<strong>'+stats.today.answers+' / '+stats.dailyGoal+'</strong>')}${meter(stats.dailyPct,'Цель дня')}</section>
+      <div class="practice-grid">${['words','grammar','reading','writing','test'].map(tile).join('')}</div>
+      ${heading('Без фильтра урока','Изученные формы и числа')}
+      <section class="sl-panel vf-panel">
+        <h2>Формы глаголов</h2><p>Повторяем только изученные формы. Новые формы открываются по мере прохождения маршрута.</p>
+        <label class="sl-filter">Что повторить<select id="vf-set">
+        ${formSets.map(([id,label])=>'<option value="'+id+'">'+esc(label)+'</option>').join('')||'<option>Сначала изучи форму в курсе</option>'}
+        </select></label>
+        <label class="sl-filter">Глагол<select id="vf-verb"><option value="">Разные глаголы</option>${DATA.unit147.verbs.map(v=>`<option value="${v.ko}">${v.ko} · ${v.ru}</option>`).join('')}</select></label>
+        <div class="sl-actions"><button class="sl-button sl-primary" data-action="start-session" data-mode="forms" ${formSets.length?"":"disabled"}>Выбор ответа</button><button class="sl-button" data-action="start-session" data-mode="forms" data-input="type" ${formSets.length?"":"disabled"}>Ввод на корейском</button></div>
+        <a href="#/kb/grammar/polite-forms">Таблица для самопроверки →</a>
+      </section>
+      <div class="practice-grid practice-global"><button type="button" class="sl-tile practice-tile" data-action="start-session" data-mode="digits" ${KO.Mist.isStudied("counting")?"":"disabled"}><small class="practice-tile-icon">${icon("hash",17)} 숫자</small><b>Числа</b><p>Числа, даты и цены</p><small class="practice-tile-foot">${KO.Mist.isStudied("counting")?"Начать тренировку":"После темы «Две системы счёта»"}</small></button>${tile('mistakes')}</div>
+      <details class="sl-fold"><summary>Когда вернутся задания?</summary><p>После верного ответа интервал растёт от 1 до 60 дней. После ошибки карточка вернётся через 10 минут. Верное дополнительное закрепление не ускоряет расписание; ошибка возвращает карточку к повторению.</p></details>
       ${link('learn/select','Изменить список пройденных уроков')}</div>`;
   }
 
@@ -360,12 +371,14 @@
     const max=Math.max(stats.dailyGoal,...stats.days.map(d=>d.answers));
     const days=stats.days.map(d=>`<div class="${d.answers>=stats.dailyGoal?'met':''}" ${d.isToday?'aria-current="date"':''} title="${d.key} · верно ${d.correct} из ${d.answers}">${d.answers||''}<i style="--height:${Math.max(3,Math.round(86*d.answers/max))}px"></i>${esc(d.label)}<br>${d.day}</div>`).join('');
     function rules(kind,label){
-      const rules=DATA[kind].filter(g=>!g.optional&&Store.isCovered(g.lesson));
-      return `<details class="sl-fold"><summary>${label} · ${stats[kind].known} / ${rules.length}</summary>${rules.map(g=>{
-        const item=Store.progressFor(Store.itemKey(kind,g.id));
-        const when=item.due?(item.due<=Date.now()?'Пора повторить':'Повтор '+formatDue(item.due)):'Ещё не начато';
-        return `<a class="sl-review" href="#/kb/${esc(g.kbPath)}"><div><b>${esc(g.title)}</b><small>${esc(Store.lessonLabel(g.lesson))} · ${item.correct} верно · ${item.wrong} ошибок</small><span>${esc(when)}</span></div>${meter(100*item.box/6,g.title)}</a>`;
-      }).join('')||link('learn','Открыть первый урок')}</details>`;
+      const skills=kind==='reading'?Trainer.readingSkills():Trainer.grammarSkills();
+      const groups=new Map();
+      for(const skill of skills){const list=groups.get(skill.id)||[];list.push(skill);groups.set(skill.id,list);}
+      return '<details class="sl-fold"><summary>'+label+' · '+stats[kind].known+' / '+skills.length+' навыков</summary>'+[...groups].map(([id,list])=>{
+        const g=KO.Mist.hangulStep(id);if(!g)return '';
+        const known=list.filter(x=>Store.status(x.key)==='known').length,due=list.filter(x=>Store.isDue(x.key)).length;
+        return '<a class="sl-review" href="#/kb/'+esc(g.kbPath)+'"><div><b>'+esc(g.title)+'</b><small>'+known+' из '+list.length+' навыков в памяти'+(due?' · к повторению '+due:'')+'</small></div>'+meter(100*known/list.length,g.title)+'</a>';
+      }).join('')+'</details>';
     }
     const v=stats.vocab;
     return `<div class="sl-page">
@@ -515,13 +528,13 @@
     return `<div class="type-area">
       <input id="answer-input" class="text-input ${ui.checked ? (ui.result.correct ? "is-correct" : "is-wrong") : ""}" type="text" lang="${esc(q.inputLang || "ru")}" value="${esc(ui.text)}" placeholder="${esc(q.placeholder || "Ваш ответ…")}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" ${ui.checked ? "disabled" : ""} />
       ${ui.checked && !ui.result.correct ? `<div class="type-correct">Правильный ответ: <b class="ko">${esc(q.answerText)}</b></div>` : ""}
-      ${isKo ? `<div class="type-hint">${icon("info", 14)} Переключите раскладку на корейскую (⌘ + Space). Если раскладки нет — потренируйте сборку слов в режиме «Письмо и ввод».</div>` : ""}
+      ${isKo && !ui.checked ? KO.Mist.keyboardHtml("answer-input",q.stepId) : ""}
     </div>`;
   }
 
   function questionBodyHtml(q, ui) {
     const parts = [];
-    if(q.kind==="guided")return optionsHtml(q,ui);
+    if(q.kind==="guided")return (q.listenOnly?listenHero(q):"")+(q.qtype==="type_ko"?typeAreaHtml(q,ui):optionsHtml(q,ui));
     if (q.kind === "vocab") {
       if (q.qtype === "choice_ko_ru") {
         parts.push(`<div class="quiz-display quiz-display--ko">
@@ -567,6 +580,7 @@
         parts.push(builderHtml(q, ui));
       }
     } else if (q.kind === "grammar") {
+      if(q.gloss?.length)parts.push("<details class=\"m-more\"><summary>Незнакомые слова в задании</summary>"+q.gloss.map(([ko,ru])=>"<p><b>"+esc(ko)+"</b> — "+esc(ru)+"</p>").join("")+"</details>");
       if (q.qtype === "build" || q.qtype === "transform") {
         parts.push(builderHtml(q, ui));
       } else {
@@ -636,6 +650,7 @@
       </div>`;
     }
 
+    if(!correct)explain=KO.UriPractice.contrast(ui.result.userText,q.answerText)+explain;
     const kbHtml = q.kbPath ? `<div class="fb-kb">${kbLinkHtml(q.kbPath)}</div>` : "";
 
     return `<div class="feedback ${correct ? "is-correct" : "is-wrong"}">
@@ -1122,6 +1137,11 @@
       if (el.dataset.topicId) opts.topicId = el.dataset.topicId;
       if (el.dataset.grammarId) opts.grammarId = el.dataset.grammarId;
       if (el.dataset.ruleId) opts.ruleId = el.dataset.ruleId;
+      if(el.dataset.mode==='forms'){
+        opts.set=document.querySelector('#vf-set').value;
+        opts.verb=document.querySelector('#vf-verb').value;
+        opts.typing=el.dataset.input==='type';
+      }
       startSession(el.dataset.mode, opts);
       return;
     }
@@ -1233,6 +1253,13 @@
     }
   });
 
+  document.addEventListener("change",e=>{
+    if(e.target.id!=="vf-set")return;
+    const select=document.querySelector("#vf-verb");
+    select.disabled=e.target.value==="irregular";
+    if(select.disabled)select.value="듣다";
+    else select.value="";
+  });
   document.addEventListener("change", (e) => {
     if (e.target.id === "ref-grammar-lesson") {
       state.ref.grammarLesson = e.target.value;
@@ -1252,6 +1279,7 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if(e.isComposing||e.keyCode===229)return;
     const modalRoot = document.getElementById("modal-root");
     if (modalRoot && modalRoot.children.length) return;
     if (!state.session) return;

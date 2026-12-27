@@ -115,7 +115,7 @@ window.KO_KB_EXTRA = {
         </tbody>
       </table></div>
       <div class="kb-callout"><b>Перед счётным словом</b> числа 1–4 меняют форму: <span class="ko">하나 → 한</span>, <span class="ko">둘 → 두</span>, <span class="ko">셋 → 세</span>, <span class="ko">넷 → 네</span>. Например: <span class="ko">커피 두 잔</span> — два стакана кофе, <span class="ko">사과 세 개</span> — три яблока, <span class="ko">세 시</span> — три часа. Числа с 5 не меняются: <span class="ko">다섯 명</span> — пять человек.</div>
-      <h2>Где встречается</h2>
+      <h2>11–50 · исконно корейский ряд</h2><p>열하나 (11), 열둘 (12), 열다섯 (15), 스물 (20), 스물셋 (23), 서른 (30), 마흔 (40), 쉰 (50). Перед счётным словом 하나 → 한, 둘 → 두, 셋 → 세, 넷 → 네; 20 перед счётным словом 스무.</p><h2>Где встречается</h2>
       <ul class="kb-list">
         <li>Время на часах: <span class="ko">세 시</span> — 3 часа, <span class="ko">아홉 시</span> — 9 часов (см. <a href="#/kb/numbers/time">Время</a>).</li>
         <li>Счёт предметов, людей, животных: <span class="ko">사과가 하나 있어요</span>, <span class="ko">친구가 둘 있어요</span>.</li>
@@ -152,7 +152,7 @@ window.KO_KB_EXTRA = {
         <li><b>Даты:</b> <span class="ko">오월 구 일</span> — 9 мая; <span class="ko">유월 십오 일</span> — 15 июня.</li>
         <li><b>Цены:</b> <span class="ko">삼천 원</span> — 3 000 вон; <span class="ko">만 원</span> — 10 000 вон.</li>
         <li><b>Минуты и номера:</b> <span class="ko">삼십 분</span> — 30 минут; <span class="ko">일 층</span> — первый этаж.</li>
-        <li>0 в ценах и номерах читается <span class="ko">공</span>, в счёте — <span class="ko">영</span>.</li>
+        <li>Ноль: <span class="ko">영</span> обычно в математике, <span class="ko">공</span> часто в телефонных номерах. В денежных суммах нулевые разряды обычно не произносятся: 108 = 백팔.</li>
       </ul>
       <p class="kb-note">Не путайте: <span class="ko">이</span> (2, китайское) — это не <span class="ko">이</span> «этот» и не <span class="ko">이</span> «зуб»; смотрите на контекст.</p>
       <p class="kb-note">Потренировать: <a href="#/listening/numbers">Аудирование → Числа → Уровень 2</a>.</p>
@@ -255,6 +255,7 @@ window.KO_KB_EXTRA = {
           <tr><td>7:00</td><td class="ko">일곱 시</td><td><button type="button" class="kb-say" data-action="woori-speak" data-speak="일곱 시">🔊</button></td></tr>
           <tr><td>9:00</td><td class="ko">아홉 시</td><td><button type="button" class="kb-say" data-action="woori-speak" data-speak="아홉 시">🔊</button></td></tr>
           <tr><td>12:00</td><td class="ko">열두 시</td><td><button type="button" class="kb-say" data-action="woori-speak" data-speak="열두 시">🔊</button></td></tr>
+<tr><td>3:10</td><td class="ko">세 시 십 분</td><td><button type="button" class="kb-say" data-action="woori-speak" data-speak="세 시 십 분">🔊</button></td></tr><tr><td>7:25</td><td class="ko">일곱 시 이십오 분</td><td><button type="button" class="kb-say" data-action="woori-speak" data-speak="일곱 시 이십오 분">🔊</button></td></tr><tr><td>9:30</td><td class="ko">아홉 시 삼십 분</td><td><button type="button" class="kb-say" data-action="woori-speak" data-speak="아홉 시 삼십 분">🔊</button></td></tr>
         </tbody>
       </table></div>
       <div class="kb-callout"><b>Вопрос:</b> <span class="ko">지금 몇 시예요?</span> — «Который сейчас час?». <b>Ответ:</b> <span class="ko">세 시예요</span> — «Три часа». <b>Когда?</b> <span class="ko">세 시에</span> — «в три часа».</div>

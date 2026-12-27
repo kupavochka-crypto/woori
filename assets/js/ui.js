@@ -144,8 +144,18 @@
 
   function audioUrl(audio) {
     if (!audio) return null;
+    if(audio.kind==='phoneme')return audio.id==="ra-medial"?'assets/audio/hangul/phoneme-'+audio.id+'.m4a':null;
+    if(['speech','reading'].includes(audio.kind)&&window.WOORI_HANGUL_AUDIO?.[audio.text])return window.WOORI_HANGUL_AUDIO[audio.text];
     const corrected=window.KO_AUDIO_OVERRIDES?.[audio.kind+':'+audio.id];
     if(corrected)return corrected;
+    if(window.KO_DATA?.unit147){
+      const recorded=window.WOORI_YUNA;
+      const isLesson=/^u147_|^g_(seyo|syeosseoyo)$/.test(audio.id) ||
+        (audio.kind==='reading'&&KO_DATA.unit147.speechIds.has(audio.id+'-'+audio.index));
+      if(isLesson||audio.kind==='speech'){
+        return recorded?.[audio.kind+':'+audio.id]||recorded?.['text:'+audio.text]||null;
+      }
+    }
     switch (audio.kind) {
       case "word":
         return `assets/audio/words/${audio.id}.m4a`;
@@ -190,6 +200,11 @@
     clearPlaying();
   }
 
+  function koreanVoice(){
+    const voices=window.speechSynthesis?.getVoices().filter(v=>/^ko/i.test(v.lang))||[];
+    return voices.find(v=>/yuna|유나/i.test(v.name+" "+v.voiceURI))||voices[0];
+  }
+
   function speakKorean(text) {
     if (!text || !window.speechSynthesis) {
       toast("Не удалось воспроизвести аудио", "error");
@@ -200,8 +215,7 @@
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "ko-KR";
       utter.rate = 0.9;
-      const voices = window.speechSynthesis.getVoices();
-      const ko = voices.find((v) => /ko(-|_)?KR|Korean/i.test(v.lang + " " + v.name));
+      const ko = koreanVoice();
       if (ko) utter.voice = ko;
       utter.onend = () => {
         if (currentSpeech === utter) currentSpeech = null;
@@ -223,6 +237,7 @@
     stopAudio();
     const url = audioUrl(audio);
     if (!url) {
+      if(audio.kind==='phoneme'){toast('Не удалось загрузить звук согласной','error');return;}
       speakKorean(audio.text);
       return;
     }
@@ -241,7 +256,8 @@
         currentAudio = null;
         clearPlaying();
       }
-      // Если файла нет — пробуем системный TTS.
+      // Для изолированного звука нельзя подставлять произнесённое название буквы.
+      if(audio.kind==='phoneme'){toast('Не удалось загрузить звук согласной','error');return;}
       speakKorean(audio.text);
     };
     const promise = el.play();
@@ -449,6 +465,7 @@
     autoPlay,
     stopAudio,
     speakKorean,
+    koreanVoice,
     audioButton,
     toast,
     openModal,

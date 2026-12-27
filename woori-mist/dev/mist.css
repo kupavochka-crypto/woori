@@ -375,3 +375,9 @@ html[data-color-theme=dark] .m-header .m-brand .m-mark{
   --portrait:url('../../assets/woori/suga-day.webp');--frame:1/2;--cell:51cqh;--crop:100% 100%;--top:-7%;
 }
 html[data-color-theme=dark] .m-photo[data-sheet=four][aria-label="SUGA"]{--portrait:url('../../assets/woori/suga-night.webp')}
+
+/* Course step: clear separation of title and skill progress. */
+.mist .m-unit-body .m-route-row{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:6px 16px;box-sizing:border-box}
+.mist .m-route-row .m-step-name{flex:1 1 270px;min-width:0;overflow-wrap:anywhere}
+.mist .m-route-row .hg-route-check{display:block;flex:0 1 auto;color:var(--tone);font-size:12px;line-height:1.35;font-weight:600;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:600px){.mist .m-route-row .m-step-name{flex-basis:100%}.mist .m-route-row .hg-route-check{flex-basis:100%}}

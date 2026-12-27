@@ -324,7 +324,9 @@
           prompt: level.prompt,
           instruction: level.instruction,
           audio: { kind: "listening", section: "phrases", id: item.id, text: item.ko },
-          choices: shuffle([correct, ...uniqueDistractors(pool, correct)]),
+          choices: item.contrast
+            ? shuffle([correct,item.contrast,...shuffle(pool.filter(x=>x!==correct&&x!==item.contrast)).slice(0,2)])
+            : shuffle([correct, ...uniqueDistractors(pool, correct)]),
           answer: correct
         };
       });
@@ -417,6 +419,23 @@
     return true;
   }
 
+  // New study material may have text only. Keep the same transport and cancel on exit.
+  function playSpeech(text,done,speaker=0){
+    if(!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+      stopAudioOnly();
+      UI.toast("Не удалось воспроизвести запись. Попробуй ещё раз.","info");return;
+    }
+    const token=playToken, utter=new SpeechSynthesisUtterance(text);
+    utter.lang="ko-KR";utter.pitch=speaker?0.93:1.06;
+    const voice=UI.koreanVoice();
+    if(voice)utter.voice=voice;
+    const player={pause(){speechSynthesis.cancel()},set playbackRate(rate){utter.rate=0.9*rate}};
+    audioEl=player;player.playbackRate=S.slow?0.8:1;
+    utter.onend=()=>{if(token===playToken&&audioEl===player){audioEl=null;done()}};
+    utter.onerror=()=>{if(token===playToken&&audioEl===player){stopAudioOnly();UI.toast("Не удалось воспроизвести запись. Попробуй ещё раз.","info")}};
+    speechSynthesis.speak(utter);
+  }
+
   function playChoice() {
     const s = S.session;
     if (!s || s.kind === "dialogues" || s.done) return;
@@ -427,8 +446,8 @@
     const btn = layer && layer.querySelector("#listen-replay");
     const url = audioUrl(q.audio);
     if (!url) {
-      setBigPlaying(btn, false);
-      return;
+      setBigPlaying(btn,true);
+      return playSpeech(q.audio.text,()=>setBigPlaying(btn,false));
     }
     setBigPlaying(btn, true);
     playUrl(url, {
@@ -457,11 +476,17 @@
       if (token !== playToken) return;
       if (i >= d.lines.length) {
         setBigPlaying(btn, false);
+        s.played.add(s.dIndex);
+        const primary=layer?.querySelector('#listen-primary');
+        if(primary&&s.answers[s.dIndex].every(x=>x!==null))primary.disabled=false;
         setDialogueStatus(`${d.lines.length} ${plural(d.lines.length, ["реплика", "реплики", "реплик"])} · ${speakerText} — диалог прослушан`);
         return;
       }
       setDialogueStatus(`Реплика ${i + 1} из ${d.lines.length} · ${speakerText}`);
       const audio = { kind: "listening", section: "dialogues", id: `${d.id}-${i + 1}` };
+      if(!audioUrl(audio))return playSpeech(d.lines[i].ko,()=>{
+        if(token===playToken)audioTimer=setTimeout(()=>next(i+1),420);
+      },d.lines[i].speaker);
       playUrl(audioUrl(audio), {
         onEnded: () => {
           if (token !== playToken) return;
@@ -469,7 +494,7 @@
         },
         onError: () => {
           if (token !== playToken) return;
-          audioTimer = setTimeout(() => next(i + 1), 220);
+          playSpeech(d.lines[i].ko,()=>{if(token===playToken)audioTimer=setTimeout(()=>next(i+1),420);},d.lines[i].speaker);
         }
       });
     };
@@ -565,6 +590,7 @@
   }
 
   function feedbackHtml(q, chosen, correct) {
+    const hint=!correct&&KO.UriPractice?.heard(q,chosen);
     return `<div class="feedback ${correct ? "is-correct" : "is-wrong"}">
       <div class="feedback__head">
         <span class="feedback__icon">${correct ? icon("checkCircle", 20) : icon("xCircle", 20)}</span>
@@ -572,6 +598,7 @@
         <span class="feedback__yours">Ваш ответ: ${esc(chosen)}</span>
       </div>
       ${!correct ? `<div class="fb-correct">Правильный ответ: <b class="${/[가-힣]/.test(q.answer) ? "ko" : ""}">${esc(q.answer)}</b></div>` : ""}
+      ${hint ? `<p class="feedback__explain">${esc(hint)}</p>` : ""}
       ${feedbackRevealHtml(q)}
       ${q.kbPath ? `<div class="fb-kb">${kbLinkHtml(q.kbPath)}</div>` : ""}
     </div>`;
@@ -685,7 +712,7 @@
     if (!d) return "";
     const answers = s.answers[s.dIndex];
     const checked = s.checked;
-    const allAnswered = answers.every((a) => a !== null);
+    const allAnswered = answers.every((a) => a !== null) && s.played.has(s.dIndex);
     const correctCount = checked
       ? d.questions.reduce((n, qq, qi) => n + (answers[qi] === qq.options.indexOf(qq.answer) ? 1 : 0), 0)
       : 0;
@@ -876,6 +903,7 @@
   function start(sectionId, levelId) {
     const found = findLevel(levelId);
     if (!found) return;
+    if(!KO.Mist.listenReady(levelId)){UI.toast("Сначала изучи материал этого уровня в маршруте.","info");return;}
     close(true);
     stopAll();
     S.slow = false;
@@ -887,7 +915,7 @@
         (level.dialogues || []).map((d) => ({
           ...d,
           questions: shuffle(
-            (d.questions || []).map((qq) => ({ ...qq, options: shuffle((qq.options || []).slice()) }))
+            (d.questions || []).map((qq,originalIndex) => ({ ...qq, originalIndex, options: shuffle((qq.options || []).slice()) }))
           )
         }))
       );
@@ -899,6 +927,7 @@
         dialogues,
         dIndex: 0,
         answers: dialogues.map((d) => new Array((d.questions || []).length).fill(null)),
+        played:new Set(),
         checked: false,
         startedAt: Date.now(),
         done: false,
@@ -930,6 +959,7 @@
     document.body.appendChild(layer);
     document.body.classList.add("listen-open");
     renderOverlay();
+    if (level.id.startsWith("u147_") && !window.WOORI_YUNA?.["listening:u147_cafe-1"]) return;
     if (S.session.kind === "dialogues") playDialogue();
     else playChoice();
     const sc = layer.querySelector(".session-scroll");
@@ -996,6 +1026,9 @@
     if (correct) s.correctCount += 1;
     s.answers.push({ q, chosen, correct });
     Store.recordActivity(correct);
+    const id=q.word?.id||q.item?.id,key='listening:'+s.level.id+':'+id;
+    if(!correct||Store.isNew(key)||Store.isDue(key))Store.recordItem(key,correct);
+    if(correct)Store.resolveMistake(key);else Store.addMistake({key,kind:'listening',ref:{levelId:s.level.id,id},label:q.audio.text,short:s.level.short,kbPath:q.kbPath});
     stopAudioOnly();
     renderOverlay();
   }
@@ -1030,7 +1063,7 @@
     s.checked = false;
     stopAudioOnly();
     renderOverlay();
-    playChoice();
+    if(audioUrl(s.questions[s.index].audio))playChoice();
   }
 
   function selectDialogue(qi, oi) {
@@ -1046,7 +1079,7 @@
       root.classList.remove("is-correct", "is-wrong");
     }
     const answers = s.answers[s.dIndex];
-    const allAnswered = answers.every((a) => a !== null);
+    const allAnswered = answers.every((a) => a !== null) && s.played.has(s.dIndex);
     const primary = layer && layer.querySelector("#listen-primary");
     if (primary) primary.disabled = !allAnswered;
     const hint = layer && layer.querySelector(".quiz-hint");
@@ -1058,11 +1091,14 @@
     if (!s || s.kind !== "dialogues" || s.checked || s.done) return;
     const d = s.dialogues[s.dIndex];
     const answers = s.answers[s.dIndex];
-    if (!d || answers.some((a) => a === null)) return;
+    if (!d || !s.played.has(s.dIndex) || answers.some((a) => a === null)) return;
     s.checked = true;
     d.questions.forEach((qq, qi) => {
       const correct = answers[qi] === qq.options.indexOf(qq.answer);
       Store.recordActivity(correct);
+      const id=d.id+':'+qq.originalIndex,key='listening:'+s.level.id+':'+id;
+      if(!correct||Store.isNew(key)||Store.isDue(key))Store.recordItem(key,correct);
+      if(correct)Store.resolveMistake(key);else Store.addMistake({key,kind:'listening',ref:{levelId:s.level.id,id},label:qq.q,short:d.title,kbPath:s.kbPath});
     });
     stopAudioOnly();
     renderOverlay();
@@ -1242,8 +1278,22 @@
     if (S.session) close(true);
   });
 
+  function repeatQuestion(ref){
+    const found=findLevel(ref.levelId);
+    if(!found)return null;
+    if(found.level.kind==='dialogues'){
+      const [id,index]=ref.id.split(':'),d=found.level.dialogues.find(x=>x.id===id),qq=d?.questions[Number(index)];
+      if(!qq)return null;
+      const options=shuffle(qq.options.slice()),key='listening:'+ref.levelId+':'+ref.id;
+      return {kind:'guided',qtype:'choice',listenOnly:true,audio:{kind:'listening',section:'dialogues',id:id+'-full',text:d.lines.map(x=>x.ko).join(' ')},options,answerIndex:options.indexOf(qq.answer),answerText:qq.answer,prompt:qq.q,instruction:'Прослушай весь диалог и ответь.',title:d.title,explanation:qq.explain,itemKey:key,srs:Store.isDue(key)||Store.isNew(key),kbPath:levelKbPath(found.level),mistake:{key,kind:'listening',ref,label:qq.q,short:d.title,kbPath:levelKbPath(found.level)}};
+    }
+    const q=buildChoiceQuestions(found.level).find(x=>(x.word?.id||x.item?.id)===ref.id);
+    if(!q)return null;
+    const key='listening:'+ref.levelId+':'+ref.id;
+    return {kind:'guided',qtype:'choice',listenOnly:true,audio:q.audio,options:q.choices,answerIndex:q.choices.indexOf(q.answer),answerText:q.answer,prompt:q.prompt||'Послушай и выбери ответ',instruction:q.instruction||'Послушай запись',title:found.level.short,explanation:q.item?.note||q.audio.text+' — '+q.answer,kbPath:q.kbPath,itemKey:key,srs:Store.isDue(key)||Store.isNew(key),mistake:{key,kind:'listening',ref,label:q.audio.text,short:found.level.short,kbPath:q.kbPath}};
+  }
   KO.Listening = {
-    page,
+    repeatQuestion,page,
     progressPanel,
     start,
     close

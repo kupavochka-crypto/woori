@@ -177,6 +177,38 @@
     save();
   }
 
+  function migrateHangulCoverage(mapping,oldHg,version){
+    if(version===2)return;
+    let changed=false;
+    for(const [id,groups] of Object.entries(mapping||{}))for(const [i,targets] of Object.entries(groups)){
+      const key='hangul:'+id+':'+i,record=progress.items[key];
+      if(record){
+        const archive='legacyHangul:'+id+':'+i;
+        if(!progress.items[archive])progress.items[archive]={...record};
+        const turns=oldHg?.[id]?.turns?.[i];
+        const variant=Number.isInteger(record.lastVariant)?record.lastVariant:Number.isInteger(turns)&&turns>0?(turns-1)%targets.length:undefined;
+        const dest=Number.isInteger(variant)?'hangul:'+id+':'+targets[variant%targets.length]:null;
+        if(dest!==key){delete progress.items[key];if(dest&&!progress.items[dest])progress.items[dest]={...record,lastVariant:0};}
+        else progress.items[key]={...record,lastVariant:0};
+        changed=true;
+      }
+      const m=progress.mistakes[key];
+      if(m?.kind==='hangul'&&Number.isInteger(m.ref?.variant)){
+        const skill=targets[m.ref.variant%targets.length],dest='hangul:'+id+':'+skill;
+        const previous=progress.mistakes[dest];
+        if(dest!==key){delete progress.mistakes[key];progress.mistakes[dest]={...m,key:dest,ref:{...m.ref,skill,variant:0},wrong:(m.wrong||0)+(previous?.wrong||0)};}
+        else progress.mistakes[key]={...m,ref:{...m.ref,variant:0}};
+        changed=true;
+      }
+    }
+    if(changed)save();
+  }
+  function introduceWord(id){
+    const key=itemKey('vocab',id);
+    if(!wordMap[id]||progress.items[key])return;
+    progress.items[key]={introduced:true,box:0,due:0,seen:0,correct:0,wrong:0};
+    save();
+  }
   function recordItem(key, correct, extra) {
     const prev = progress.items[key] || {
       box: 0,
@@ -295,7 +327,7 @@
     for (const item of items) {
       const key = keyFn(item);
       const lessonId = item.lesson;
-      if (!covered.has(lessonId) && !(KO.Mist.extras() && (item.fromDictionary || item.fromExtra))) continue;
+      if(key.startsWith("vocab:")?!KO.Mist?.wordEligible(item):!key.startsWith("hangul:")&&!covered.has(lessonId)&&!KO.Mist?.isStudied(item.id))continue;
       out.eligible += 1;
       const it = progress.items[key];
       if (!it) {
@@ -384,6 +416,7 @@
           best,
           pct: total ? Math.round((best / total) * 100) : 0,
           done: !!(rec && rec.done),
+          legacy: !!(rec?.done&&level.revision&&(rec.revision||1)<level.revision),
           lastAt: rec ? rec.lastAt || 0 : 0
         };
       });
@@ -414,6 +447,7 @@
     KO.Mist.reward(correct===total);
     const pct = Math.round((correct / total) * 100);
     const prev = progress.listening[levelId] || { attempts: 0, best: 0, total: 0, done: false };
+    const level=DATA.listening.sections.flatMap(s=>s.levels).find(l=>l.id===levelId);const threshold=/^numbers-[12]$/.test(levelId)?100:75;
     progress.listening[levelId] = {
       section: sectionId || prev.section || "",
       attempts: (prev.attempts || 0) + 1,
@@ -421,12 +455,13 @@
       lastCorrect: correct,
       lastPct: pct,
       total,
-      done: !!prev.done || pct >= 75,
+      done: !!prev.done || pct >= threshold,
+      revision:pct>=threshold?(level?.revision||1):(prev.revision||1),
       lastAt: now(),
       lastDurationMs: Number.isFinite(durationMs) ? durationMs : 0
     };
     progress.sessions = (progress.sessions || 0) + 1;
-    if (pct >= 75) progress.xp = Math.max(0, (progress.xp || 0) + 10);
+    if (pct >= threshold) progress.xp = Math.max(0, (progress.xp || 0) + 10);
     save();
     return progress.listening[levelId];
   }
@@ -434,8 +469,9 @@
   function stats() {
     const covered = coveredSet();
     const vocab = kindStats(DATA.vocab, (w) => itemKey("vocab", w.id));
-    const grammar = kindStats(DATA.grammar.filter(g=>!g.optional), (g) => itemKey("grammar", g.id));
-    const reading = kindStats(DATA.reading.filter(r=>!r.optional), (r) => itemKey("reading", r.id));
+    const grammar = kindStats(KO.Trainer.grammarSkills(),(g)=>g.key);
+    const reading = kindStats(KO.Trainer.readingSkills().map(r=>({...r,id:r.id})), r=>r.key);
+    const extraDue=Object.entries(progress.items).filter(([k,v])=>/^(forms|digits|listening):/.test(k)&&v.due<=now()).length;
 
     let totalAnswers = 0;
     let correctAnswers = 0;
@@ -447,7 +483,7 @@
 
     const topics = DATA.topics.map((topic) => {
       const words = DATA.vocab.filter((w) => w.topic === topic.id);
-      const eligible = words.filter((w) => covered.has(w.lesson) || (KO.Mist.extras() && (w.fromDictionary || w.fromExtra)));
+      const eligible = words.filter((w) => KO.Mist.wordEligible(w));
       let known = 0;
       let learning = 0;
       let due = 0;
@@ -504,7 +540,7 @@
       dailyGoal: progress.dailyGoal,
       dailyDone: today.answers || 0,
       dailyPct: Math.min(100, Math.round(((today.answers || 0) / progress.dailyGoal) * 100)),
-      wordsRecalled:DATA.vocab.filter(w=>{const it=progress.items[itemKey('vocab',w.id)];return it?.correct>0||it?.recalled}).length,
+      wordsRecalled:DATA.vocab.filter(w=>{const it=progress.items[itemKey('vocab',w.id)];return it?.recalled||it?.recognized>=2||(it?.recognized===undefined&&it?.correct>0)}).length,
       streak: computeStreak(),
       sessions: progress.sessions,
       mistakes,
@@ -512,7 +548,7 @@
       topics,
       lessons,
       days: activityDays(14),
-      dueTotal: vocab.due + grammar.due + reading.due,
+      dueTotal: vocab.due + grammar.due + reading.due + extraDue,
       newTotal: vocab.new + grammar.new + reading.new,
       listening: listeningStats()
     };
@@ -560,10 +596,10 @@
     DATA,
     STORAGE_KEY,
     journey:()=>({...progress.journey}),
-    claimCard(date,id){
+    claimCard(date,id,assisted=false){
       if(date!==localDateKey()||Object.hasOwn(progress.journey,date))return false;
       progress.journey[date]=id;
-      recordActivity(true,true);
+      if(assisted){progress.xp=(progress.xp||0)+20;save();}else recordActivity(true,true);
       return true;
     },
     DAY,
@@ -582,6 +618,8 @@
     isNew,
     status,
     recordItem,
+    introduceWord,
+    migrateHangulCoverage,
     recordActivity,
     incrementSessions,
     wooriState,

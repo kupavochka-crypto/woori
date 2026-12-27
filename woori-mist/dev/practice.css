@@ -167,3 +167,82 @@ html.aurora-app body .mist-learning-session .session-scroll {
 html.aurora-app body .mist-learning-session .mist-session-footer .quiz-actions{width:100%;max-width:var(--mist-session-width);margin:0 auto;border:0;padding:0;min-height:48px;display:flex;align-items:center;gap:12px;box-shadow:none;background:transparent}
 html.aurora-app body .mist-learning-session .session-scroll{scroll-padding-bottom:16px}
 @media(max-width:600px){.mist-session-footer{padding:10px 12px max(10px,env(safe-area-inset-bottom))}}
+
+/* Lesson 6 · form practice */
+.vf-panel .sl-filter{display:grid;grid-template-columns:1fr;gap:6px}
+.vf-panel select{width:100%;min-width:0;max-width:100%}
+.vf-panel .sl-actions{flex-wrap:wrap}
+.vf-panel a{font-size:14px;color:var(--tone)}
+.vf-extra{line-height:1.55}
+.vf-extra .m-sample{margin:8px 0}
+.vf-sheet{container-type:inline-size}
+.vf-sheet label{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:14px;margin-right:10px;cursor:pointer}
+.vf-sheet input{accent-color:var(--tone);width:17px;height:17px}
+.vf-row{display:grid;grid-template-columns:1fr 1fr 1.15fr;align-items:center;gap:10px;padding:14px 10px;border-top:1px solid var(--edge)}
+.vf-row small{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.vf-row span{display:flex;align-items:center;gap:6px;min-height:42px}
+.vf-row strong{color:var(--tone)}
+.vf-row b{font-size:17px;word-break:keep-all}
+.vf-sheet:has(.vf-hide-a:checked) .vf-row>div:nth-child(2) span,.vf-sheet:has(.vf-hide-b:checked) .vf-row>div:nth-child(3) span{visibility:hidden}
+.vf-sheet:has(.vf-hide-a:checked) .vf-row>div:nth-child(2),.vf-sheet:has(.vf-hide-b:checked) .vf-row>div:nth-child(3){background:var(--wash);border-radius:12px;padding:6px}
+@container(max-width:570px){
+ .vf-row{grid-template-columns:1fr;gap:3px;padding:12px 0}
+ .vf-row>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .vf-row>div:first-child{padding:9px 10px;border-radius:10px;background:var(--tint)}
+ .vf-row small{max-width:52%}
+ .vf-row b{font-size:16px}
+}
+
+/* Woori Mist practice lobby: one shared width and card system. */
+html.aurora-app body .mist .mist-practice-page{width:min(100%,920px);margin:0 auto 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;box-sizing:border-box}
+.mist-practice-page .practice-page-head{display:flex;flex-direction:column;gap:4px;padding:4px 0}
+html.aurora-app body .mist .mist-practice-page .practice-page-head h1{display:block!important;font-size:clamp(25px,3vw,32px)!important;line-height:1.2;font-weight:650;margin:0!important;color:var(--ink)!important}
+.mist-practice-page .practice-content{width:100%;margin:0;gap:18px}
+html.aurora-app body .mist .mist-practice-page .sl-panel{background:var(--air)!important;border:1px solid var(--edge)!important;border-radius:20px!important;padding:clamp(16px,2.4vw,25px)!important;box-shadow:var(--shade)!important;min-width:0}
+.mist-practice-page .practice-prep{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.mist-practice-page .practice-prep>div{flex:1 1 270px;min-width:0}
+.mist-practice-page .practice-prep>div>*+*{margin-top:5px!important}
+.mist-practice-page .practice-prep>.sl-button{margin:0!important;text-decoration:none}
+.mist-practice-page .practice-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.mist-practice-page .practice-grid>.practice-tile{grid-column:span 2}
+.mist-practice-page .practice-grid:not(.practice-global)>.practice-tile:nth-last-child(-n+2),.mist-practice-page .practice-global>.practice-tile{grid-column:span 3}
+html.aurora-app body .mist .mist-practice-page .practice-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:initial;text-align:left;gap:8px;min-width:0;min-height:180px;padding:18px!important;border:1px solid var(--edge)!important;border-radius:17px!important;color:var(--ink)!important;background:var(--air)!important;box-shadow:var(--shade)!important;line-height:1.45}
+html.aurora-app body .mist .mist-practice-page .practice-tile:hover:not(:disabled){background:var(--wash)!important;border-color:var(--tone)!important;transform:none!important}
+html.aurora-app body .mist .mist-practice-page .practice-tile>b{font-size:17px!important;line-height:1.35;display:block;font-weight:650}
+html.aurora-app body .mist .mist-practice-page .practice-tile>p{font-size:14px!important;line-height:1.55!important;color:var(--muted)!important;margin:0!important;overflow-wrap:anywhere}
+html.aurora-app body .mist .mist-practice-page .practice-tile>small{font-size:12px!important;font-weight:600;line-height:1.4;color:var(--tone)!important}
+.mist-practice-page .practice-tile-icon{display:flex;gap:8px;align-items:center;min-height:20px}
+.mist-practice-page .practice-tile-icon svg{flex:0 0 17px}
+.mist-practice-page .practice-tile-foot{margin-top:auto!important;padding-top:6px;display:block!important}
+.mist-practice-page .sl-filter{display:grid;gap:8px;font-size:13px;font-weight:600;min-width:0}
+html.aurora-app body .mist .mist-practice-page .sl-filter select{display:block!important;width:100%!important;min-height:46px!important;min-width:0;max-width:100%;box-sizing:border-box;padding:10px 12px!important;border-radius:11px!important;border:1px solid var(--edge)!important;background:var(--sheet)!important;color:var(--ink)!important;font-size:15px!important;font-weight:500;line-height:1.45;box-shadow:none!important}
+.mist-practice-page .practice-goal .sl-meter{height:7px;margin-top:12px!important}
+html.aurora-app body .mist .mist-practice-page .sl-button{min-height:44px;padding:11px 15px!important;border-radius:12px!important;box-shadow:none!important;line-height:1.4;font-size:14px!important;text-align:center;text-decoration:none!important;white-space:normal}
+.mist-practice-page .vf-panel .sl-actions{display:flex;gap:10px;flex-wrap:wrap}
+.mist-practice-page .vf-panel .sl-actions .sl-button{flex:1 1 190px}
+.mist-practice-page .vf-panel>a{display:inline-block;margin-top:10px}
+@media(max-width:740px){.mist-practice-page .practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mist-practice-page .practice-grid>.practice-tile,.mist-practice-page .practice-grid:not(.practice-global)>.practice-tile:nth-last-child(-n+2),.mist-practice-page .practice-global>.practice-tile{grid-column:span 1}.mist-practice-page .practice-grid:not(.practice-global)>.practice-tile:last-child{grid-column:1/-1}}
+@media(max-width:480px){.mist-practice-page .practice-grid{grid-template-columns:minmax(0,1fr)}.mist-practice-page .practice-grid>.practice-tile{min-height:0}.mist-practice-page .practice-prep>.sl-button{width:100%}.mist-practice-page .vf-panel .sl-actions .sl-button{flex-basis:100%}}
+
+/* Accessible on-screen syllable composer, also used in dictation. */
+.hg-keyboard{margin-top:12px;padding:12px;border:1px solid var(--mist-border,#dce1ed);border-radius:14px}.hg-key-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.hg-key-controls label{font-size:.85rem;display:grid;gap:4px}.hg-key-controls select{width:100%;min-height:44px;font:inherit;border:1px solid var(--mist-border,#dce1ed);border-radius:10px;color:inherit;background:var(--mist-surface,transparent);padding:6px}.hg-key-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hg-keyboard p{margin:8px 0}
+
+/* Learning labs use the existing Mist tokens and never mutate learning progress. */
+.learning-lab{border:1px solid var(--edge);background:var(--sheet);color:var(--ink);box-shadow:var(--shade)}.learning-lab header{display:flex;align-items:center;justify-content:space-between;color:var(--tone);font-weight:650}.learning-lab h2{margin-bottom:5px}.lab-scene{display:flex;gap:8px;align-items:stretch;margin:14px 0;background:var(--tint);padding:10px;border-radius:16px}.lab-zone{flex:1;min-width:0;display:grid;place-items:center;text-align:center;padding:16px 8px;background:var(--sheet);border:1px solid var(--edge);border-radius:11px;font-size:clamp(.85rem,2vw,1.05rem);overflow-wrap:anywhere}.lab-zone.lab-highlight{outline:2px solid var(--tone);outline-offset:-2px}.learning-lab .lab-prompt{color:var(--ink);font-weight:650}.lab-options{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));margin:12px 0}.lab-option{min-height:46px;white-space:normal;overflow-wrap:anywhere;text-align:left;background:var(--sheet);color:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:12px;cursor:pointer;font:inherit}.lab-option:hover:not(:disabled),.lab-option.lab-right{border-color:var(--tone);background:var(--tint)}.lab-option:disabled{cursor:default}.lab-feedback{padding:14px;border:1px solid var(--edge);background:var(--tint);border-radius:14px;margin:12px 0}.lab-feedback b{color:var(--tone)}.lab-feedback p{margin:6px 0 12px;color:var(--ink)}.lab-clock-panel{display:grid;grid-template-columns:minmax(110px,160px) 1fr;gap:18px;align-items:center;margin:15px 0}.lab-clock{width:100%;height:auto}.lab-clock-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0}.lab-clock-controls label{flex:1;min-width:80px;display:grid;gap:4px;font-size:.9rem}.lab-clock-controls select{width:100%;padding:8px 12px;min-height:44px;background:var(--sheet);color:var(--ink);border:1px solid var(--edge);border-radius:10px;font:inherit}.lab-price{background:var(--tint);border-radius:14px;padding:18px;display:grid;gap:3px}.lab-price strong{font-size:clamp(28px,6vw,42px);line-height:1.1;color:var(--tone);font-variant-numeric:tabular-nums}.learning-lab>small:last-child{display:block;color:var(--muted);margin-top:14px;font-size:.8rem}@media(max-width:480px){.lab-clock-panel{grid-template-columns:1fr}.lab-clock{max-width:145px;margin:auto}.lab-zone{padding:12px 4px}.lab-options{grid-template-columns:1fr}}
+
+
+/* Uri practice controls must respect hidden even with shared button styles. */
+[data-uri-voice] [hidden], [data-uri-task] [hidden] {display:none!important}
+[data-uri-voice] summary,.m-note summary {cursor:pointer;font-weight:650;line-height:1.55}
+[data-uri-voice] [role=status], [data-uri-task] [role=status]:not(:empty) {display:block;margin-block:.6rem;overflow-wrap:anywhere}
+[data-uri-task] label {display:block;line-height:1.55}
+[data-uri-task] input {font-size:1.1rem;min-width:0}
+[data-uri-voice] audio:not([hidden]) {display:block;width:100%}
+[data-uri-voice] .m-text {min-height:44px}
+
+.m-header .m-brand .m-beta {
+  display:inline-block; flex:none; margin-inline-start:-4px; padding:3px 7px;
+  font:700 11px/1.2 system-ui,sans-serif; letter-spacing:.03em;
+  color:#51318e; background:#e9ddff; border-radius:999px;
+}
+html[data-color-theme=dark] .m-header .m-brand .m-beta {color:#f2eaff;background:#543f7f}

@@ -44,9 +44,10 @@
   d.dictionaryOverlap=d.vocab.filter(w=>w.fromDictionary&&w.id.startsWith('w_')).map(w=>w.ko);
   d.dictionaryMeta={...d.dictionaryMeta,reviewDate:'2026-12-25',newWords:d.vocab.filter(w=>w.fromDictionary&&w.lesson==='dict').length,overlap:d.dictionaryOverlap,excludedByReview:[...excluded]};
   const r=id=>d.reading.find(x=>x.id===id), ex=(r,ko)=>r.examples.find(x=>x.ko===ko);
-  r('r_batchim').rule=r('r_batchim').rule.replace('ㄹ [р/ль]','ㄹ [l] (боковой звук, ближе к «л»)');
-  r('r_voicing').rule='Непридыхательные ㄱ, ㄷ, ㅂ, ㅈ между гласными и часто после сонорных звучат звонче. В начале фразы они обычно не звонкие, но не полностью совпадают с русскими согласными. 가방 условно [кабанъ], 고기 [коги]. ㅇ на конце — носовой [ŋ], не обычное «н».';
-  r('r_voicing').nuance='Русские подсказки приблизительны; различай простые, напряжённые и придыхательные согласные по аудио. На стыках морфем действуют другие правила чтения.';
+  r('r_batchim').rule='Патчим — одна или две согласные буквы внизу слога. Перед паузой или согласным различают семь конечных звуков ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ. На стыке слогов звучание может дополнительно измениться. Сложные патчимы и исключения собраны в таблицах выше.';
+  r('r_batchim').nuance='ㅇ в патчиме даёт [ŋ], ㄹ — боковой [l]. Перед гласной частицы или окончания многие согласные переходят к следующему слогу, но ㅇ остаётся конечным, а ㅎ часто исчезает. У ㄶ и ㅀ действуют особые правила.';
+  r('r_voicing').rule='Четыре простые согласные ㄱ, ㄷ, ㅂ, ㅈ между гласными и часто после сонорных звучат звонче. В начале фразы они обычно ближе к глухим русским согласным, но не полностью совпадают с ними. 가방 условно [кабанъ], 고기 [коги]. ㅇ на конце — носовой [ŋ], не обычное «н».';
+  r('r_voicing').nuance='Русские подсказки приблизительны. Сравни положение буквы и послушай пример. По учебной схеме ㄹ в начале слога перед гласной — короткий одноударный звук, в конце — боковой. В живой речи в начале слова встречается боковой вариант; это не единственная реализация. На стыках слогов действуют дополнительные правила, которые изучим позже.';
   ex(r('r_voicing'),'가방').read='[кабанъ]';ex(r('r_voicing'),'가방').note='Начальный ㄱ условно «к», ㅂ звонче, конечный ㅇ — [ŋ].';
   r('r_h').rule='Конечный ㅎ перед гласным грамматического окончания обычно исчезает: 좋아요 [조아요], 많아요 [마나요]. При сочетании ㅎ с ㄱ/ㄷ/ㅂ/ㅈ возникает придыхание: 좋다 [조타], 축하 [추카], 입학 [이팍].';
   r('r_palatalization').short='ㄷ и ㅌ перед 이 частицы/суффикса переходят в [지] и [치].';
@@ -101,3 +102,7 @@
   }
   d.languageReview={excluded:[...excluded],added:additions.map(w=>w.id),date:'2026-12-25'};
 })();
+
+Object.assign(window.KO_AUDIO_OVERRIDES,{"listening:p1-rev-5": "assets/audio/mist-review/p1-rev-5.m4a", "listening:p1-rev-6": "assets/audio/mist-review/p1-rev-6.m4a", "listening:n1-rev-9": "assets/audio/mist-review/n1-rev-9.m4a", "listening:n1-rev-10": "assets/audio/mist-review/n1-rev-10.m4a", "listening:n2-rev-9": "assets/audio/mist-review/n2-rev-9.m4a", "listening:n2-rev-10": "assets/audio/mist-review/n2-rev-10.m4a", "listening:d2-1": "assets/audio/mist-review/d2-1.m4a"});
+
+Object.assign(window.KO_AUDIO_OVERRIDES,{"listening:d1-full": "assets/audio/mist-review/d1-full.m4a", "listening:d3-full": "assets/audio/mist-review/d3-full.m4a", "listening:d4-full": "assets/audio/mist-review/d4-full.m4a", "listening:d5-full": "assets/audio/mist-review/d5-full.m4a", "listening:d6-full": "assets/audio/mist-review/d6-full.m4a", "listening:d2-full": "assets/audio/mist-review/d2-full.m4a", "listening:d7-full": "assets/audio/mist-review/d7-full.m4a", "listening:d8-full": "assets/audio/mist-review/d8-full.m4a", "listening:u147_cafe-full": "assets/audio/mist-review/u147_cafe-full.m4a"});

@@ -2,7 +2,7 @@
 (() => {
   function optionsFor(words,key){
     const used=new Map(),sets=new Set();
-    const pool=KO_DATA.vocab.filter(w=>w.ko&&w.ru&&!w.fromExtra);
+    const pool=KO_DATA.vocab.filter(w=>w.ko&&w.ru&&(KO.Mist?.wordEligible(w)||words.some(x=>x.id===w.id)));
     const runIds=new Set(words.map(w=>w.id));
     const aliases=w=>[w.ru,...(w.accept||[])].flatMap(x=>String(x).toLowerCase().split(/[,;/]/)).map(x=>x.trim()).filter(Boolean);
     return w=>{

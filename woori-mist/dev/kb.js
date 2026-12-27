@@ -6,6 +6,7 @@
   const DATA = window.KO_DATA;
   const Store = KO.Store;
   const UI = KO.UI;
+  const H = KO.Hangul;
   const { icon, esc, plural } = UI;
 
   const E = window.KO_KB_EXTRA || {};
@@ -53,7 +54,7 @@
   const grammarGroupsDef = [
     { label: "Частицы", ids: ["g_eunneun", "g_iga", "g_eul", "g_do", "g_hago", "g_eseo", "g_time_e", "g_apdwi"] },
     { label: "Связка, наличие и указательные", ids: ["g_ieyo", "g_imnida", "g_anida", "g_isseo", "g_ieisseo", "g_egayo", "g_yeogi", "g_dem"] },
-    { label: "Глаголы и времена", ids: ["g_ayo", "g_formal_present", "g_past", "g_go", "g_an", "g_juseyo"] },
+    { label: "Глаголы и времена", ids: ["g_ayo", "g_formal_present", "g_past", "g_go", "g_an", "g_juseyo", "g_seyo", "g_syeosseoyo"] },
     { label: "Стили речи", ids: ["g_speech"] },
     {
       label: "Сводные таблицы",
@@ -63,13 +64,18 @@
         leaf("grammar/particles-e", "에 и 에서: время, место, направление", { type: "extra" }),
         leaf("grammar/prepositions", "Все предлоги и частицы (дополнение)", { type: "extra" }),
         leaf("grammar/summary-particles", "Все частицы", { type: "extra" }),
+        leaf("grammar/irregular","Неправильные глаголы и прилагательные",{type:"extra"}),
+        leaf("grammar/polite-forms","Вежливые формы глаголов",{type:"extra"}),
         leaf("grammar/summary-endings", "Окончания глаголов", { type: "extra" })
       ]
     }
   ];
 
   function buildTree() {
-    const readingItems = (DATA.reading || []).map((r) => leaf(`hangul/reading/${r.id}`, r.title, { type: "reading", id: r.id }));
+    const hgLeaf=id=>leaf(H.path(id),H.title(id),{type:"hangul-topic",id});
+    const readingItems=H.later.map(hgLeaf);
+    const optionalReading=[...H.optional.map(hgLeaf),leaf("hangul/sound-symbolism","Почему слова звучат по-разному",{type:"hangul-story"})];
+    const introItems=H.order.map(hgLeaf);
     const courseItems = [
       leaf("course", "Обзор курса", { type: "course-index" }),
       ...DATA.course.lessons.flatMap((l) => {
@@ -114,7 +120,9 @@
               leaf("hangul/transcription", "Транскрипция и ударение", { type: "extra" })
             ]
           },
-          { label: "Правила чтения", items: readingItems }
+          { label: "Хангыль: по шагам", items: introItems },
+          { label: "Дальнейшие правила", items: [leaf("hangul/reading","Как продолжать чтение",{type:"hangul-index"}),...readingItems] },
+          { label: "Дополнительно", items: optionalReading }
         ]
       },
       { id: "grammar", label: "Грамматика", icon: "layers", subgroups: grammarSubs },
@@ -171,6 +179,12 @@
     if (path.startsWith("course/")) {
       const l = lessonMap[path.slice(7)];
       if (l) return { kind: "lesson", path, title: l.title, eyebrow: "Курс", id: l.id, data: l };
+    }
+    if(path==="hangul/sound-symbolism")return {kind:"hangul-story",path,title:"Почему слова звучат по-разному",eyebrow:"Хангыль · любопытный факт"};
+    if(path==="hangul/reading")return {kind:"hangul-index",path,title:"Как продолжать чтение",eyebrow:"Хангыль и чтение"};
+    if(path.startsWith("hangul/lesson/")||path.startsWith("hangul/reading/")){
+      const id=path.split("/").pop();
+      if(H.has(id))return {kind:"hangul-topic",path,title:H.title(id),eyebrow:"Хангыль и чтение",id};
     }
     if (path.startsWith("hangul/reading/")) {
       const r = readingMap[path.slice(15)];
@@ -343,6 +357,7 @@
       <nav class="kb-breadcrumbs" aria-label="Навигация по базе знаний">${breadcrumbs(meta, path)}</nav>
       ${cleanArticle(inner)}
       ${supplement(path)}
+      ${DATA.unit147.parts[path]?`<section class="kb-section vf-extra">${DATA.unit147.parts[path]}</section>`:""}
       ${footerHtml(path, opts)}
     </div>`;
   }
@@ -376,7 +391,7 @@
       <nav class="sl-grid" aria-label="Разделы справочника">${cards.map(c=>`<a class="sl-tile" href="${c.href}"><small>${icon(c.icon,17)} ${esc(c.meta)}</small><b>${esc(c.title)}</b><p>${esc(c.text)}</p></a>`).join('')}</nav>
       ${KO.Seoul.link('kb/lexicon/index','Найти слово по алфавиту')}
       <details class="m-more"><summary>Как пользоваться Woori</summary>${guide('about/how','')}</details>`,
-      { source: "Woori · материалы: «서울대 한국어 1A» (стр. 24–146), конспекты, словарь-тетрадь", related: [{ label: "Курс по урокам", path: "course" }] }
+      { source: "Woori · материалы: «서울대 한국어 1A» (стр. 24–147), конспекты, словарь-тетрадь", related: [{ label: "Курс по урокам", path: "course" }] }
     );
   }
 
@@ -454,9 +469,60 @@
     });
   }
 
+  function speechOverview(){
+    return `<section class="kb-section"><h2>Как выбрать стиль</h2>
+      <p>Представь, что ты говоришь «Я иду». Действие одно, а окончание зависит от того, с кем ты говоришь и насколько официальная обстановка.</p>
+      <div class="kb-table-wrap"><table class="kb-table register-grid"><thead><tr><th>Стиль</th><th>Форма</th><th>Когда</th></tr></thead><tbody>
+      <tr><td>Вежливый<br>해요체</td><td>가요<br>‑아요 / ‑어요</td><td>В кафе, с незнакомым человеком</td></tr>
+      <tr><td>Официально-вежливый<br>하십시오체</td><td>갑니다<br>‑ㅂ니다 / ‑습니다</td><td>На собеседовании, в докладе</td></tr>
+      <tr><td>Близкий<br>해체</td><td>가<br>‑아 / ‑어</td><td>С друзьями, когда договорились говорить на «ты»</td></tr>
+      <tr><td>Простой письменный<br>해라체</td><td>간다<br>‑ㄴ다 / ‑는다</td><td>В дневнике или повествовании</td></tr>
+      </tbody></table></div>
+      <p>Если сомневаешься, начни с 해요체. В курсе мы подробно разбираем первые два стиля. Оба вежливые.</p>
+      <h2>Как меняется окончание</h2>
+      <p>Убери 다 и посмотри на основу. В разговоре после гласных ㅏ и ㅗ добавь ‑아요, после остальных — ‑어요. Звуки могут сливаться. Например, 가다 → 가요, 먹다 → 먹어요, 하다 → 해요.</p>
+      <p>В официальной речи после гласной добавь ‑ㅂ니다, после согласной — ‑습니다. Сравни 가다 → 갑니다 и 먹다 → 먹습니다. Конечная ㄹ выпадает, как в 살다 → 삽니다.</p>
+      <p>С существительными используй 이에요 после согласной и 예요 после гласной. В официальной речи в обоих случаях подойдёт 입니다.</p>
+      <h3>Как представиться</h3></section>`;
+  }
+
+  function hangulLinks(ids){return '<div class="m-lessons">'+ids.map((id,i)=>'<a href="'+pathHref(H.path(id))+'"><small>'+ (i+1) +'</small><b>'+esc(H.title(id))+'</b><span>'+esc(H.short(id))+'</span></a>').join('')+'</div>'}
+  function renderHangulArticle(art){const id=art.id;
+    return wrap(art.path,headHtml({eyebrow:"Хангыль и чтение · 한글",title:H.title(id),lead:H.short(id)})+KO.Mist.theory({id})+'<a class="m-cta" href="#/step/'+id+'">Проверить навыки с Ури →</a>',{related:[{label:"Порядок тем",path:"hangul/alphabet"},{label:"Дальнейшие правила",path:"hangul/reading"}],source:"Национальный институт корейского языка · Национальный музей хангыля"});
+  }
+  function renderHangulIndex(art){return wrap(art.path,headHtml({eyebrow:"Хангыль и чтение",title:art.title,lead:"Правила после базового маршрута. Дополнительные правила не обязательны для завершения основы."})+'<h2>Следующие шаги</h2>'+hangulLinks(H.later)+'<h2>Дополнительно</h2>'+hangulLinks(H.optional)+'<p><a href="#/kb/hangul/sound-symbolism">Любопытный факт: почему слова звучат по-разному →</a></p>',{related:[{label:"Алфавит и слоги",path:"hangul/alphabet"}]});}
+  function renderHangulStory(art){return wrap(art.path,headHtml({eyebrow:"Любопытный факт · не обязательно",title:art.title,lead:"Как гласные в некоторых корейских образных словах передают разницу ощущений. Для чтения желательно уже знать гласные, придыхательные согласные и патчим."})+H.soundStory(),{related:[{label:"Гласные",path:H.path("vowels")},{label:"Патчим",path:H.path("final")}]});}
+  function renderHangulOverview(art){return wrap(art.path,headHtml({eyebrow:"Хангыль · 한글",title:"Алфавит и слоги",lead:"От формы букв к самостоятельному чтению: 14 шагов. Сначала открытые слоги, затем патчим и взаимодействие звуков."})+KO.Mist.vowelMap()+'<h2>Из чего состоит слог</h2><p><b lang="ko">한국</b> состоит из 한 = ㅎ + ㅏ + ㄴ и 국 = ㄱ + ㅜ + ㄱ. 19 согласных и 21 гласная буква; в том числе 10 простых гласных.</p><h2>Маршрут</h2>'+hangulLinks(H.order)+'<a class="m-cta" href="#/step/vowels">Начать с гласных →</a>',{related:[{label:"Обозначения звуков",path:"hangul/transcription"},{label:"Дальнейшие правила",path:"hangul/reading"}]});}
+  function renderHangulNotation(art){return wrap(art.path,headHtml({eyebrow:"Хангыль · 발음",title:"Обозначения звуков",lead:"Корейские буквы и приблизительные подсказки для русского уха — не одно и то же."})+'<p>Запись хангылем — орфография. Квадратные скобки обозначают произношение: [국] — по-корейски, [к] — приблизительная русская подсказка. IPA [ɾ] — короткое касание языком между гласными; [l] — боковой звук в конце слога. Русские буквы не передают точное звучание.</p><p>ㅡ (으) — без округления губ, приблизительно «ы». ㅓ (어) отличается от округлённого ㅗ (오). [w] — быстрое округление губ, не русское «в». Предыхание и напряжение не обозначаем отдельной «х» или удвоением звука.</p>'+KO.Mist.vowelMap(),{related:[{label:"Положение согласной",path:H.path("r_voicing")},{label:"Гласные",path:H.path("vowels")}]});}
   function renderExtra(art) {
+    if(art.path==="hangul/alphabet")return renderHangulOverview(art);
+    if(art.path==="hangul/transcription")return renderHangulNotation(art);
     if (art.path === "grammar/prepositions") return renderPrepositions(art);
-    const e = art.data;
+    const e = {...art.data};
+    if(art.path==='hangul/alphabet')e.html=e.html.replace('<h2>Гласные</h2>','<h2>Гласные</h2>'+KO.Mist.vowelMap()).replace('<h2>Согласные</h2>','<h2>Согласные</h2>'+KO.Mist.organs());
+    if(art.path==='grammar/compare-styles-tenses'){
+      const names={g_imnida:'Официальная связка',g_ieyo:'Вежливая связка',g_past:'Прошедшее время',g_anida:'Отрицание',g_formal_present:'Официальное настоящее',g_ayo:'Вежливое настоящее',g_an:'Отрицание'};
+      e.html=e.html.replace(/<a href="#\/kb\/grammar\/(g_\w+)">([^<]+)<\/a>/g,(link,id,label)=>{
+        if(!names[id])return link;
+        const name=/아니었|прошедшее отрицание/.test(label)?'Отрицание в прошлом':names[id];
+        return `<a href="#/kb/grammar/${id}">${name}</a>`;
+      }).replace(/<div class="kb-callout kb-callout--warm">[\s\S]*?<\/div>/,`
+        <h2>Как задать вопрос</h2>
+        <p>В официальной речи замени <b>‑ㅂ니다 / ‑습니다</b> на <b>‑ㅂ니까? / ‑습니까?</b> В разговоре оставь форму на <b>요</b> и подними голос в конце вопроса.</p>
+        <div class="kb-table-wrap"><table class="kb-table"><thead><tr><th>Вопрос</th><th>Официально</th><th>Вежливо</th></tr></thead>
+        <tbody><tr><td>Вы идёте?</td><td>갑니까?</td><td>가요?</td></tr>
+        <tr><td>Вы ходили?</td><td>갔습니까?</td><td>갔어요?</td></tr>
+        <tr><td>Вы студент?</td><td>학생입니까?</td><td>학생이에요?</td></tr>
+        <tr><td>Вы были студентом?</td><td>학생이었습니까?</td><td>학생이었어요?</td></tr></tbody></table></div>`);
+
+      e.lead='Сравни формы 가다 («идти») по строкам. В каждом столбце сохраняется один стиль речи.';
+      e.html=e.html.replace(/<div class="kb-callout">[\s\S]*?<\/div>/,`
+        <div class="kb-table-wrap"><table class="kb-table"><thead><tr><th>Время</th><th>Официально</th><th>Вежливо</th></tr></thead>
+        <tbody><tr><td>Сейчас</td><td>갑니다</td><td>가요</td></tr>
+        <tr><td>Вчера</td><td>갔습니다</td><td>갔어요</td></tr>
+        <tr><td>Завтра</td><td>갈 겁니다</td><td>갈 거예요</td></tr></tbody></table></div>
+        <p>Официальный стиль часто звучит в выступлениях, вежливый на 요 — в повседневных разговорах. Будущее пока дано для знакомства.</p>`);
+    }
     const chips = "";
     return wrap(
       art.path,
@@ -579,8 +645,8 @@
     const meaningSection = `<section class="kb-section"><h2>${icon("lightbulb", 18)} Смысл</h2><p>${esc(g.meaning || "")}</p></section>`;
     return wrap(
       art.path,
-      `${headHtml({ eyebrow: `${isGreeting ? "Фразы · этикет" : "Грамматика"} · ${lessonLabel(g.lesson)}`, title: g.title, ko: g.koTitle, lead: g.short, chips: "", actions: "" })}
-       ${KO.Mist.theory(g)}
+      `${headHtml({ eyebrow: `${isGreeting ? "Фразы · этикет" : "Грамматика"} · ${lessonLabel(g.lesson)}`, title: g.title, ko: g.koTitle, lead: g.id==='g_speech'?'Как говорить с другом, незнакомым человеком и аудиторией.':g.short, chips: "", actions: "" })}
+       ${g.id==='g_speech'?speechOverview():''}${KO.Mist.theory(g)}
        <section class="kb-section"><h2>Примеры</h2><div class="kb-examples">${examples}</div></section>
        <details class="m-more"><summary>Подробнее о правиле</summary>${meaningSection}<ul class="kb-list">${formation}</ul>${isPosition?positionSection:""}${g.nuance?`<p>${esc(g.nuance)}</p>`:""}</details>
        ${covered?actions:`<a class="m-cta" href="#/step/${g.id}">Попробовать с Ури</a>`}
@@ -655,12 +721,12 @@
       `${headHtml({ eyebrow: `서울대 한국어 1A · ${l.pages} · ${lessonLabel(l.id)}`, title:l.title, ko:l.ko, lead:l.goal, actions })}
        <div class="m-outline">${[
          ['Грамматика',grammar.filter(g=>!g.optional).length,'grammar'],
-         ['Чтение',reading.length,'reading'],['Слова',words.length,'words']
+         ['Чтение',isIntro?H.order.length:reading.length,'reading'],['Слова',words.length,'words']
        ].filter(([,n])=>n).map(([name,n,id])=>`<button data-mist="jump/${id}">${name} <strong>${n}</strong></button>`).join('')}</div>
-       ${isIntro?'<a class="m-cta" href="#/step/letters">Начать с букв →</a>':''}
+       ${isIntro?'<a class="m-cta" href="#/step/vowels">Начать с гласных →</a>':''}
        ${l.id==='u6'?'<a class="m-cta" href="#/step/counting">Как считать →</a>':''}
        ${grammar.length?`<section class="kb-section" id="part-grammar"><h2>Грамматика</h2><div class="m-lessons">${grammar.filter(g=>!g.optional).map(g=>`<a href="#/step/${g.id}"><small>${esc(g.title)}</small><b lang="ko">${esc(g.examples[0].ko)}</b><span>${esc(g.examples[0].ru)}</span></a>`).join('')}</div></section>`:''}
-       ${rLinks ? `<section class="kb-section" id="part-reading"><h2>${icon("ear", 18)} Чтение и произношение</h2><div class="kb-pills">${rLinks}</div></section>` : ""}
+       ${isIntro?`<section class="kb-section" id="part-reading"><h2>Хангыль и чтение</h2>${hangulLinks(H.order)}</section>`:rLinks ? `<section class="kb-section" id="part-reading"><h2>${icon("ear", 18)} Чтение и произношение</h2><div class="kb-pills">${rLinks}</div></section>` : ""}
        ${tLinks ? `<section class="kb-section" id="part-words"><h2>${icon("book", 18)} Слова урока</h2><div class="kb-pills">${tLinks}</div><p class="kb-muted">Все слова — в статье темы; в тренажёре они появятся, когда урок отмечен пройденным.</p></section>` : ""}
        ${l.id === "u4" ? `<section class="kb-section kb-preps-u4"><h2>${icon("layers", 18)} Предлоги и частицы урока 4</h2><p class="kb-muted">Уже известные к уроку 4: место и направление, слова положения и базовые частицы. Строки — по значениям; у каждой формы — перевод, пример с переводом и ссылка на правило.</p>${prepTable(TABLES.u4Prepositions || [])}<div class="kb-callout"><b>${icon("info", 15)} Это не все предлоги:</b> полная таблица (ядро курса + формы «позже») — в дополнении <a href="#/kb/grammar/prepositions">«Все предлоги и частицы»</a>. Время <span class="ko">에</span> — в уроке 5, <a href="#/kb/grammar/g_time_e">отдельное правило</a>; «из» у <span class="ko">에서</span> — позже.</div></section>` : ""}
        <div class="kb-train-note">${icon("practice", 15)} ${covered ? `<a href="#/trainer">Тренажёр</a> · <a href="#/listening">Аудирование</a> · ` : ""}<a href="#/kb/course">Все уроки</a></div>`,
@@ -697,18 +763,18 @@
         title: "Курс по урокам",
         ko: "서울대 한국어 1A",
         lead: "Маршрут по учебнику: хангыль и чтение, уроки 1–5 и начало урока 6. Каждый урок — обзор, грамматика, чтение, слова.",
-        chips: `<span class="kb-chip">${icon("flag", 12)} стр. 24–146</span><span class="kb-chip kb-chip--soft">7 блоков</span>`
+        chips: `<span class="kb-chip">${icon("flag", 12)} стр. 24–147</span><span class="kb-chip kb-chip--soft">7 блоков</span>`
       })}
       <div class="sl-grid">${rows}</div>
-      <div class="kb-callout"><b>Граница — стр. 146.</b> Урок 6 включает только стр. 144–146 (еда, числа, деньги) и по умолчанию выключен. Грамматика урока 6, уроки 7–8 и материалы за пределами стр. 146 в программу не входят.</div>`,
+      <div class="kb-callout">Урок 6 · стр. 144–147. Еда, цены, вежливые просьбы и заказ в кафе.</div>`,
       {
         related: [{ label: "Обзор и помощь", path: "home" }],
-        source: "서울대 한국어 1A · стр. 24–146 + конспекты"
+        source: "서울대 한국어 1A · стр. 24–147 + конспекты"
       }
     );
   }
 
-  const inPractice=w=>Store.isCovered(w.lesson)||(KO.Mist.extras()&&(w.fromDictionary||w.fromExtra));
+  const inPractice=w=>KO.Mist.wordEligible(w);
   function wordCard(w,detail=false) {
     const status=Store.status(Store.itemKey('vocab',w.id));
     const label={known:'В памяти',learning:'Учу',new:'Новое'}[status]||'Новое';
@@ -718,6 +784,7 @@
       <header>${detail?`<b lang="ko">${esc(w.ko)}</b>`:`<button class="sl-lookup" data-action="open-word" data-id="${esc(w.id)}"><b lang="ko">${esc(w.ko)}</b></button>`}${audioBtn({kind:'word',id:w.id,text:w.ko},'Послушать · '+w.ko)}</header>
       <div>${esc(w.ru)} <small>${esc(w.pos)}</small></div>
       ${w.example?.ko?`<div class="sl-sentence"><div><b lang="ko">${esc(w.example.ko)}</b><p>${esc(w.example.ru)}</p></div>${audioBtn({kind:'example',id:w.id,text:w.example.ko},'Пример · '+w.ko)}</div>`:''}
+      <button type="button" class="m-text" data-mist="introduce/${esc(w.id)}" ${KO.Mist.wordIntroduced(w)?'disabled':''}>${KO.Mist.wordIntroduced(w)?'✓ Добавлено':'Добавить в практику'}</button>
       ${publicHint(w.note)?`<details><summary>Подсказка</summary><p>${esc(w.note)}</p></details>`:''}
     </article>`;
   }
@@ -749,7 +816,7 @@
         title: topic.title,
         ko: topic.ko,
         lead: topic.description || "",
-        chips: `<span class="kb-chip">${icon("book", 12)} ${words.length} ${plural(words.length, ["слово", "слова", "слов"])}</span><span class="kb-chip kb-chip--soft">${eligible.length} в пройденных уроках</span>`,
+        chips: `<span class="kb-chip">${icon("book", 12)} ${words.length} ${plural(words.length, ["слово", "слова", "слов"])}</span><span class="kb-chip kb-chip--soft">${eligible.length} в личной практике</span>`,
         actions
       })}
       ${topic.id === "function" ? `<section class="kb-section kb-question-words"><h2>${icon("info", 18)} Вопросительные слова</h2><p class="kb-muted">Все вопросительные слова собраны здесь: перевод, нюанс, пример с переводом и ссылка на правило. Карточки слов — ниже.</p>${questionWordsTable()}</section>` : ""}
@@ -840,6 +907,9 @@
       );
     }
     if (art.kind === "home") return renderHome();
+    if (art.kind === "hangul-topic") return renderHangulArticle(art);
+    if (art.kind === "hangul-index") return renderHangulIndex(art);
+    if (art.kind === "hangul-story") return renderHangulStory(art);
     if (art.kind === "extra") return renderExtra(art);
     if (art.kind === "grammar") return renderGrammar(art);
     if (art.kind === "reading") return renderReading(art);
@@ -884,6 +954,7 @@
   function articleText(path) {
     const art = resolve(path);
     if (!art) return "";
+    if(path.startsWith("hangul/"))return art.title+" "+stripTags(articleBody(path));
     const parts = [art.title, art.eyebrow];
     if (art.kind === "extra") parts.push(art.data.lead, stripTags(guide(path,art.data.html||"")));
     else if (art.kind === "grammar") {

@@ -439,7 +439,7 @@
       e.preventDefault();
       e.stopPropagation();
       const text = el.dataset.speak || "";
-      if (text) UI.speakKorean(text);
+      if (text) UI.playAudio({kind:"speech",text},el);
       return;
     }
     if (action === "woori-greeting") {
